@@ -38,6 +38,11 @@ if ($feature === 'messages') {
 </head>
 
 <body>
+    <script>
+        if (localStorage.getItem('skillconnect_user_theme') === 'dark') {
+            document.body.classList.add('theme-dark');
+        }
+    </script>
 
     <div class="stay-tuned-wrapper">
         <div class="stay-tuned-card">

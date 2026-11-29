@@ -19,6 +19,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     if (!empty($inputCode) && hash_equals(DEMO_AUTH_HASH, hash('sha256', $inputCode))) {
         $_SESSION['demo_authenticated'] = true;
+        setcookie('demo_auth', DEMO_AUTH_HASH, [
+            'expires' => time() + 86400 * 30,
+            'path' => '/',
+            'httponly' => true,
+            'samesite' => 'Lax'
+        ]);
         echo json_encode([
             'success' => true,
             'message' => 'Welcome Wrik',
@@ -433,9 +439,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
                 if (!val) return;
 
-                // Support exit/quit to dashboard
+                // Support exit/quit back to index
                 if (val.toLowerCase() === 'exit' || val.toLowerCase() === 'quit') {
-                    window.location.href = 'dashboard.php';
+                    window.location.href = '../index.php';
                     return;
                 }
 

@@ -9,7 +9,7 @@ if (isset($_GET['cancel_recovery']) && $_GET['cancel_recovery'] === '1') {
 }
 
 require_once __DIR__ . '/includes/db_connect.php';
-require_once __DIR__ . '/includes/recovery_helpers.php';
+require_once __DIR__ . '/includes/helpers.php';
 
 $error = $_SESSION['recovery_error'] ?? '';
 unset($_SESSION['recovery_error']);

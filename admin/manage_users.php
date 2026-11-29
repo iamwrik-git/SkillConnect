@@ -37,11 +37,26 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
             $stmt->execute([$deleteId]);
             $pdo->commit();
 
-            // Clean up physical photo file if not default
-            if ($userPhoto && $userPhoto !== 'default.jpg') {
-                $photoPath = __DIR__ . '/../assets/images/profile/' . basename($userPhoto);
-                if (is_file($photoPath)) {
-                    @unlink($photoPath);
+            // Clean up all physical photo files associated with this user
+            $profileDir = __DIR__ . '/../assets/images/profile/';
+            $userPhotoPatterns = [
+                $profileDir . 'user_' . $deleteId . '_*.*',
+                $profileDir . 'user_' . $deleteId . '.*',
+            ];
+            foreach ($userPhotoPatterns as $pattern) {
+                $matchedFiles = glob($pattern);
+                if (is_array($matchedFiles)) {
+                    foreach ($matchedFiles as $filePath) {
+                        if (is_file($filePath)) {
+                            @unlink($filePath);
+                        }
+                    }
+                }
+            }
+            if (!empty($userPhoto) && $userPhoto !== 'default.jpg') {
+                $directPath = $profileDir . basename($userPhoto);
+                if (is_file($directPath)) {
+                    @unlink($directPath);
                 }
             }
 

@@ -5,7 +5,7 @@ require_once __DIR__ . '/../includes/session.php';
 
 require_once '../includes/db_connect.php';
 require_once '../includes/auth.php';
-require_once '../includes/recovery_helpers.php';
+require_once '../includes/helpers.php';
 
 requireLogin();
 $user_id = getCurrentUserId();
@@ -51,12 +51,9 @@ try {
     // 1. CHANGE PASSWORD
     // ==========================================
     if ($action === 'update_password') {
-        $currentInput = $_POST['current_password'] ?? '';
-        $newInput = $_POST['new_password'] ?? '';
-        $confirmInput = $_POST['confirm_new_password'] ?? '';
-        $current_password = is_string($currentInput) ? $currentInput : '';
-        $new_password = is_string($newInput) ? $newInput : '';
-        $confirm_password = is_string($confirmInput) ? $confirmInput : '';
+        $current_password = isset($_POST['current_password']) && is_string($_POST['current_password']) ? $_POST['current_password'] : '';
+        $new_password = isset($_POST['new_password']) && is_string($_POST['new_password']) ? $_POST['new_password'] : '';
+        $confirm_password = isset($_POST['confirm_new_password']) && is_string($_POST['confirm_new_password']) ? $_POST['confirm_new_password'] : '';
 
         if (!password_verify($current_password, $current_db_password)) {
             $_SESSION['error'] = "Incorrect current password.";
@@ -90,14 +87,10 @@ try {
     // 2. ACCOUNT RECOVERY
     // ==========================================
     elseif ($action === 'update_recovery') {
-        $questionInput = $_POST['security_question'] ?? '';
-        $answerInput = $_POST['security_answer'] ?? '';
-        $confirmInput = $_POST['confirm_security_answer'] ?? '';
-        $currentInput = $_POST['current_password_recovery'] ?? '';
-        $question = is_string($questionInput) ? $questionInput : '';
-        $answer = is_string($answerInput) ? $answerInput : '';
-        $confirm = is_string($confirmInput) ? $confirmInput : '';
-        $current_password = is_string($currentInput) ? $currentInput : '';
+        $question = isset($_POST['security_question']) && is_string($_POST['security_question']) ? $_POST['security_question'] : '';
+        $answer = isset($_POST['security_answer']) && is_string($_POST['security_answer']) ? $_POST['security_answer'] : '';
+        $confirm = isset($_POST['confirm_security_answer']) && is_string($_POST['confirm_security_answer']) ? $_POST['confirm_security_answer'] : '';
+        $current_password = isset($_POST['current_password_recovery']) && is_string($_POST['current_password_recovery']) ? $_POST['current_password_recovery'] : '';
 
         // Check if recovery columns exist to prevent PDO crash
         if (!array_key_exists('security_question', $user) || !array_key_exists('security_answer_hash', $user)) {

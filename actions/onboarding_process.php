@@ -3,7 +3,7 @@ require_once __DIR__ . '/../includes/session.php';
 
 require_once __DIR__ . '/../includes/db_connect.php';
 require_once __DIR__ . '/../includes/auth.php';
-require_once __DIR__ . '/../includes/recovery_helpers.php';
+require_once __DIR__ . '/../includes/helpers.php';
 requireLogin();
 
 $userId = (int) getCurrentUserId();
@@ -66,12 +66,9 @@ try {
     $actionInput = $_POST['action'] ?? '';
     $action = is_string($actionInput) ? $actionInput : '';
     if ($action === 'save_security') {
-        $questionInput = $_POST['security_question'] ?? '';
-        $answerInput = $_POST['security_answer'] ?? '';
-        $confirmInput = $_POST['confirm_security_answer'] ?? '';
-        $question = is_string($questionInput) ? $questionInput : '';
-        $answer = is_string($answerInput) ? trim($answerInput) : '';
-        $confirm = is_string($confirmInput) ? trim($confirmInput) : '';
+        $question = isset($_POST['security_question']) && is_string($_POST['security_question']) ? $_POST['security_question'] : '';
+        $answer = isset($_POST['security_answer']) && is_string($_POST['security_answer']) ? trim($_POST['security_answer']) : '';
+        $confirm = isset($_POST['confirm_security_answer']) && is_string($_POST['confirm_security_answer']) ? trim($_POST['confirm_security_answer']) : '';
         $allowedQuestions = array_keys(getSecurityQuestions());
 
         if (!in_array($question, $allowedQuestions, true)) {

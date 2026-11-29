@@ -1,7 +1,7 @@
 <?php
 require_once __DIR__ . '/includes/session.php';
 require_once __DIR__ . '/includes/db_connect.php';
-require_once __DIR__ . '/includes/recovery_helpers.php';
+require_once __DIR__ . '/includes/helpers.php';
 
 if (!isRecoveryFlowActive()) {
     header('Location: forgot_password.php');

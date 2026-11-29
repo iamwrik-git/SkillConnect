@@ -47,7 +47,7 @@
             <h3 class="sidebar-heading">MY SPACE</h3>
             <ul class="sidebar-list">
                 <li>
-                    <a href="profile.php" class="sidebar-link <?= in_array($current_page, ['profile.php', 'my_skills.php']) ? 'active' : '' ?>">
+                    <a href="profile.php" class="sidebar-link <?= $current_page === 'profile.php' ? 'active' : '' ?>">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                             <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
                             <circle cx="12" cy="7" r="4"></circle>

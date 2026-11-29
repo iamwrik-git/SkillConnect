@@ -78,17 +78,18 @@ $nav_unread_notifications = 0;
 $nav_unread_messages = 0;
 if (isset($pdo, $_SESSION['user_id'])) {
     try {
-        $notificationCountStmt = $pdo->prepare(
-            "SELECT COUNT(*) FROM notifications WHERE recipient_user_id = ? AND is_read = 0"
-        );
-        $notificationCountStmt->execute([(int) $_SESSION['user_id']]);
-        $nav_unread_notifications = (int) $notificationCountStmt->fetchColumn();
-
-        $msgCountStmt = $pdo->prepare(
-            "SELECT COUNT(*) FROM notifications WHERE recipient_user_id = ? AND notification_type = 'message' AND is_read = 0"
-        );
-        $msgCountStmt->execute([(int) $_SESSION['user_id']]);
-        $nav_unread_messages = (int) $msgCountStmt->fetchColumn();
+        // Single combined query for both total unread and message unread counts
+        $countsStmt = $pdo->prepare("
+            SELECT 
+                COUNT(*) AS total_unread,
+                COALESCE(SUM(CASE WHEN notification_type = 'message' THEN 1 ELSE 0 END), 0) AS unread_messages
+            FROM notifications 
+            WHERE recipient_user_id = ? AND is_read = 0
+        ");
+        $countsStmt->execute([(int) $_SESSION['user_id']]);
+        $counts = $countsStmt->fetch(PDO::FETCH_ASSOC);
+        $nav_unread_notifications = (int) ($counts['total_unread'] ?? 0);
+        $nav_unread_messages = (int) ($counts['unread_messages'] ?? 0);
 
         $notificationListStmt = $pdo->prepare("
             SELECT n.notification_id, n.sender_user_id, n.request_id, n.notification_type, n.message, n.is_read, n.created_at,
@@ -125,7 +126,9 @@ $notificationTimeLabel = static function ($createdAt): string {
 };
 
 $nav_js_file = __DIR__ . '/../assets/js/nav.js';
-$nav_js_version = is_file($nav_js_file) ? filemtime($nav_js_file) : time();
+$nav_js_version = is_file($nav_js_file) ? filemtime($nav_js_file) : 1;
+$style_css_file = __DIR__ . '/../assets/css/style.css';
+$style_css_version = is_file($style_css_file) ? filemtime($style_css_file) : 1;
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -134,9 +137,8 @@ $nav_js_version = is_file($nav_js_file) ? filemtime($nav_js_file) : time();
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?= htmlspecialchars($page_title, ENT_QUOTES, 'UTF-8') ?></title>
-    <!-- Cache buster active for development -->
     <link rel="icon" type="image/png" href="/SkillConnect/assets/images/favicon.png">
-    <link rel="stylesheet" href="assets/css/style.css?v=<?= time() ?>">
+    <link rel="stylesheet" href="assets/css/style.css?v=<?= (int) $style_css_version ?>">
     <script>
         // Immediately apply saved theme before first paint to prevent flash
         (function() {
@@ -168,8 +170,27 @@ $nav_js_version = is_file($nav_js_file) ? filemtime($nav_js_file) : time();
             <!-- Mobile sidebar backdrop; main.js uses this to close the drawer. -->
             <button type="button" class="sidebar-backdrop" aria-label="Close navigation menu" tabindex="-1"></button>
 
-            <!-- Shared logout confirmation used by both sidebar and profile dropdown. -->
-            <?php require_once __DIR__ . '/partials/logout_modal.php'; ?>
+            <!-- Shared logout confirmation modal -->
+            <div class="confirm-modal-backdrop logout-confirm-backdrop" id="logout-confirm-modal" aria-hidden="true">
+                <section class="confirm-modal-content logout-confirm-content" role="dialog" aria-modal="true" aria-labelledby="logout-confirm-title" aria-describedby="logout-confirm-message" tabindex="-1">
+                    <div class="confirm-modal-icon confirm-danger logout-confirm-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M10 17l5-5-5-5"></path>
+                            <path d="M15 12H3"></path>
+                            <path d="M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6"></path>
+                        </svg>
+                    </div>
+                    <h2 class="confirm-modal-title" id="logout-confirm-title">Log out of SkillConnect?</h2>
+                    <p class="confirm-modal-message" id="logout-confirm-message">Are you sure you want to log out? You will need to sign in again to access your account.</p>
+                    <div class="confirm-modal-actions">
+                        <button type="button" class="btn confirm-cancel" id="logout-cancel-btn">Stay logged in</button>
+                        <form id="logout-action-form" method="POST" action="logout.php" style="display:inline; margin:0;">
+                            <input type="hidden" name="csrf_token" value="<?= htmlspecialchars(csrfToken(), ENT_QUOTES, 'UTF-8') ?>">
+                            <button type="submit" class="btn confirm-danger" id="logout-confirm-btn">Log out</button>
+                        </form>
+                    </div>
+                </section>
+            </div>
 
             <!-- MAIN CONTENT AREA -->
             <main class="main-content">

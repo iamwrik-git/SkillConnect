@@ -28,16 +28,11 @@ if ($action === 'login' && (rateLimitExceeded('login', $loginLimitKey, 10, 900) 
 
 if ($action === 'register') {
     // Sanitize the inputs
-    $nameInput = $_POST['name'] ?? '';
-    $emailInput = $_POST['email'] ?? '';
-    $passwordInput = $_POST['password'] ?? '';
-    $confirmInput = $_POST['confirm_password'] ?? '';
-    $roleInput = $_POST['role'] ?? '';
-    $name = is_string($nameInput) ? trim($nameInput) : '';
-    $email = is_string($emailInput) ? trim($emailInput) : '';
-    $password = is_string($passwordInput) ? $passwordInput : '';
-    $confirm_password = is_string($confirmInput) ? $confirmInput : '';
-    $role = is_string($roleInput) ? $roleInput : '';
+    $name = isset($_POST['name']) && is_string($_POST['name']) ? trim($_POST['name']) : '';
+    $email = isset($_POST['email']) && is_string($_POST['email']) ? trim($_POST['email']) : '';
+    $password = isset($_POST['password']) && is_string($_POST['password']) ? $_POST['password'] : '';
+    $confirm_password = isset($_POST['confirm_password']) && is_string($_POST['confirm_password']) ? $_POST['confirm_password'] : '';
+    $role = isset($_POST['role']) && is_string($_POST['role']) ? $_POST['role'] : '';
 
     // Server-side validation
     $errors = [];
@@ -116,10 +111,8 @@ if ($action === 'register') {
         exit();
     }
 } elseif ($action === 'login') {
-    $emailInput = $_POST['email'] ?? '';
-    $passwordInput = $_POST['password'] ?? '';
-    $email = is_string($emailInput) ? trim($emailInput) : '';
-    $password = is_string($passwordInput) ? $passwordInput : '';
+    $email = isset($_POST['email']) && is_string($_POST['email']) ? trim($_POST['email']) : '';
+    $password = isset($_POST['password']) && is_string($_POST['password']) ? $_POST['password'] : '';
 
     if (empty($email) || empty($password)) {
         $_SESSION['error'] = "Please provide both email & password.";

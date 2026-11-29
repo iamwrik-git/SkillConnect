@@ -2,7 +2,7 @@
 /**
  * includes/partials/onboarding_modal.php - Account Security Onboarding Modal
  */
-require_once __DIR__ . '/../recovery_helpers.php';
+require_once __DIR__ . '/../helpers.php';
 ?>
 <div class="sc-onboarding-backdrop" id="sc-onboarding-backdrop">
     <section class="sc-onboarding-modal sc-onboarding-security-modal" role="dialog" aria-modal="true" aria-labelledby="sc-onboarding-title" aria-describedby="sc-onboarding-description">

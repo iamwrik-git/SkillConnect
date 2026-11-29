@@ -19,6 +19,8 @@ if (!function_exists('isActive')) {
         return $menuName === $activeMenu ? 'active' : '';
     }
 }
+    $admin_css_file = __DIR__ . '/../assets/css/admin.css';
+    $admin_css_version = is_file($admin_css_file) ? filemtime($admin_css_file) : 1;
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -28,7 +30,7 @@ if (!function_exists('isActive')) {
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?= htmlspecialchars($pageTitle ?? 'Admin Panel') ?> - SkillConnect</title>
     <link rel="icon" type="image/png" href="../assets/images/favicon.png">
-    <link rel="stylesheet" href="../assets/css/admin.css?v=<?= time() ?>">
+    <link rel="stylesheet" href="../assets/css/admin.css?v=<?= (int) $admin_css_version ?>">
     <script>
         // Immediately apply saved theme before first paint to prevent flash
         (function() {

@@ -9,7 +9,7 @@ $csrf_token = csrfToken();
 
 require_once __DIR__ . '/includes/db_connect.php';
 require_once __DIR__ . '/includes/auth.php';
-require_once __DIR__ . '/includes/recovery_helpers.php';
+require_once __DIR__ . '/includes/helpers.php';
 
 // 2. Authentication & Identity
 requireLogin();
@@ -280,24 +280,62 @@ if (file_exists('includes/header.php')) {
                 </section>
 
                 <section class="card edit-card manage-skills-card">
-                    <div class="edit-card-header" style="border-bottom: none; margin-bottom: 0.5rem; padding-bottom: 0;">
-                        <div class="header-icon-blue">
-                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
-                                <polyline points="2 17 12 22 22 17"></polyline>
-                                <polyline points="2 12 12 17 22 12"></polyline>
-                            </svg>
+                    <div class="manage-skills-card-top">
+                        <div class="edit-card-header" style="border-bottom: none; margin-bottom: 0.75rem; padding-bottom: 0;">
+                            <div class="header-icon-blue">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
+                                    <polyline points="2 17 12 22 22 17"></polyline>
+                                    <polyline points="2 12 12 17 22 12"></polyline>
+                                </svg>
+                            </div>
+                            <div class="header-text" style="flex:1;">
+                                <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px;">
+                                    <h2 style="margin: 0;">Manage Your Skills</h2>
+                                    <span class="skill-count-badge"><?= $current_skill_count ?>/3 added</span>
+                                </div>
+                                <p style="margin-top: 0.35rem; font-size: 0.9rem; line-height: 1.5; color: var(--text-secondary);">
+                                    Add, remove or update the skills you want to <?= $user['role'] === 'trainer' ? 'teach' : 'learn' ?>.
+                                </p>
+                            </div>
                         </div>
-                        <div class="header-text">
-                            <h2>Manage Your Skills</h2>
-                            <p style="margin-top: 0.25rem; font-size: 0.9rem; line-height: 1.5; color: #475569;">
-                                Add, remove or update the skills you want to <?= $user['role'] === 'trainer' ? 'teach' : 'learn' ?>.<br>
-                                You can manage up to 3 skills in your profile.
-                            </p>
-                            <a href="profile.php?tab=skills" class="btn btn-primary" style="margin-top: 1.25rem;">
-                                Go to My Skills &rarr;
-                            </a>
+
+                        <!-- 3 Added Skills (View-only) / Empty State -->
+                        <div class="manage-skills-content">
+                            <?php if (empty($user_skills)): ?>
+                                <div class="empty-state skills-preview-empty">
+                                    <div class="empty-state-icon">
+                                        <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                            <polyline points="16 18 22 12 16 6"></polyline>
+                                            <polyline points="8 6 2 12 8 18"></polyline>
+                                        </svg>
+                                    </div>
+                                    <h4>No skills yet</h4>
+                                    <p>Add up to 3 skills to showcase your expertise on your profile.</p>
+                                </div>
+                            <?php else: ?>
+                                <div class="skills-preview-list">
+                                    <?php foreach (array_slice($user_skills, 0, 3) as $skill): ?>
+                                        <div class="edit-skill-item skill-preview-row">
+                                            <div class="skill-preview-info">
+                                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="skill-preview-check">
+                                                    <polyline points="20 6 9 17 4 12"></polyline>
+                                                </svg>
+                                                <span class="skill-name"><?= htmlspecialchars($skill['skill_name'], ENT_QUOTES, 'UTF-8') ?></span>
+                                            </div>
+                                            <span class="skill-preview-tag">Added</span>
+                                        </div>
+                                    <?php endforeach; ?>
+                                </div>
+                            <?php endif; ?>
                         </div>
+                    </div>
+
+                    <div class="manage-skills-card-bottom" style="margin-top: 1.25rem;">
+                        <a href="profile.php?tab=skills" class="btn btn-primary full-width-btn" style="display: flex; align-items: center; justify-content: center; gap: 8px;">
+                            <span>Go to My Skills</span>
+                            <span aria-hidden="true">&rarr;</span>
+                        </a>
                     </div>
                 </section>
             </div>

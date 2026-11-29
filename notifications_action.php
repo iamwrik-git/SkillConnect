@@ -13,9 +13,9 @@ $allowedReturnPages = [
     'mentorships.php',
     'profile.php',
     'search.php',
-    'my_skills.php',
     'saved_trainers.php',
     'edit_profile.php',
+    'messages.php',
     'stay_tuned.php'
 ];
 $returnRaw = $_POST['return_to'] ?? 'dashboard.php';
