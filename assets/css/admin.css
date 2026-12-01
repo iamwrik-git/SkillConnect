@@ -1687,8 +1687,26 @@ body.theme-light .admin-theme-toggle-btn:hover {
 .view-user-avatar {
     width: 80px;
     height: 80px;
+    min-width: 80px;
+    min-height: 80px;
+    max-width: 80px;
+    max-height: 80px;
+    aspect-ratio: 1 / 1;
     border-radius: 50%;
     border: 3px solid var(--blue);
+    object-fit: cover;
+    object-position: center;
+    flex-shrink: 0;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.2);
+    display: block;
+}
+
+.view-user-title h2 {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--text-white);
+    margin-bottom: 0.35rem;
+    letter-spacing: -0.01em;
 }
 
 .view-user-grid {
@@ -1725,27 +1743,41 @@ body.theme-light .admin-theme-toggle-btn:hover {
 
 .bio-box {
     background: var(--card-surface);
-    padding: 1.25rem;
-    border-radius: 8px;
-    font-size: 0.92rem;
+    padding: 1.25rem 1.5rem;
+    border-radius: 10px;
+    font-size: 0.93rem;
+    line-height: 1.65;
     border: 1px solid var(--border-color);
-    color: #e2e8f0;
+    color: var(--text-main);
+    word-break: break-word;
 }
 
 .skill-chips {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.5rem;
+    gap: 0.6rem;
 }
 
 .chip {
-    padding: 0.3rem 0.8rem;
+    display: inline-flex;
+    align-items: center;
+    padding: 0.38rem 0.95rem;
     border-radius: 20px;
-    font-size: 0.82rem;
+    font-size: 0.84rem;
     font-weight: 500;
-    border: 1px solid var(--border-color);
-    background: var(--card-surface);
-    color: #ffffff;
+    line-height: 1.4;
+    border: 1px solid rgba(56, 189, 248, 0.28);
+    background: rgba(56, 189, 248, 0.12);
+    color: #38bdf8;
+    transition: all 0.2s ease;
+}
+
+.bg-blue-light {
+    background: rgba(56, 189, 248, 0.12);
+}
+
+.border-blue {
+    border-color: rgba(56, 189, 248, 0.28);
 }
 
 /* ======================================================================
@@ -2435,6 +2467,57 @@ body.theme-light .badge-blue-light {
     background: rgba(37, 99, 235, 0.08);
     color: #2563eb;
     border-color: rgba(37, 99, 235, 0.2);
+}
+
+/* Light Mode: View User Overview & Chips */
+body.theme-light .view-user-avatar,
+html.theme-light .view-user-avatar {
+    border-color: #3b82f6 !important;
+    box-shadow: 0 4px 14px rgba(59, 130, 246, 0.18) !important;
+}
+
+body.theme-light .view-user-title h2,
+html.theme-light .view-user-title h2 {
+    color: #0f172a !important;
+}
+
+body.theme-light .bio-box,
+html.theme-light .bio-box {
+    background: #f8fafc !important;
+    border: 1px solid #cbd5e1 !important;
+    color: #0f172a !important;
+    font-weight: 450;
+    box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.02);
+}
+
+body.theme-light .bio-box .text-gray,
+html.theme-light .bio-box .text-gray {
+    color: #64748b !important;
+    font-style: italic;
+}
+
+body.theme-light .chip,
+html.theme-light .chip {
+    background: #eff6ff !important;
+    border: 1px solid #bfdbfe !important;
+    color: #1d4ed8 !important;
+    font-weight: 600 !important;
+    box-shadow: 0 1px 2px rgba(37, 99, 235, 0.06);
+}
+
+body.theme-light .bg-blue-light,
+html.theme-light .bg-blue-light {
+    background: #eff6ff !important;
+}
+
+body.theme-light .border-blue,
+html.theme-light .border-blue {
+    border-color: #bfdbfe !important;
+}
+
+body.theme-light .text-blue,
+html.theme-light .text-blue {
+    color: #1d4ed8 !important;
 }
 
 /* Light Mode: Modals */

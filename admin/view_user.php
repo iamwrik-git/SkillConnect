@@ -58,7 +58,7 @@ ob_start();
 
 <div class="admin-card view-user-card">
     <div class="view-user-header">
-        <img src="<?= $avatarUrl ?>" alt="Profile" class="view-user-avatar">
+        <img src="<?= $avatarUrl ?>" alt="Profile" class="view-user-avatar" width="80" height="80">
         <div class="view-user-title">
             <h2><?= htmlspecialchars($user['name'], ENT_QUOTES, 'UTF-8') ?></h2>
             <span class="badge badge-<?= $user['role'] === 'trainer' ? 'purple' : 'green' ?> mt-1">
