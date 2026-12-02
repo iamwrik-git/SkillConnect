@@ -14,7 +14,7 @@ $featureMessage = 'This feature will be available in a future version of SkillCo
 
 if ($feature === 'messages') {
     $featureTitle = 'Messages Inbox';
-    $featureMessage = 'A dedicated messages inbox is coming soon! You can already send direct messages to your connected mentors and mentees using the Message button on their profile cards.';
+    $featureMessage = 'A dedicated messages inbox is coming soon! You can already send direct messages to your connected trainers and trainees using the Message button on their profile cards.';
 }
 ?>
 <!DOCTYPE html>

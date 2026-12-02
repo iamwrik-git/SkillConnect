@@ -180,7 +180,7 @@ if (file_exists('includes/header.php')) {
 
                     <div class="form-group">
                         <label class="form-label" for="role">Account Role (Read-Only)</label>
-                        <input type="text" id="role" value="<?= htmlspecialchars(($user['role'] === 'trainer' ? 'Mentor' : 'Mentee'), ENT_QUOTES, 'UTF-8') ?>" readonly class="form-input readonly">
+                        <input type="text" id="role" value="<?= htmlspecialchars(($user['role'] === 'trainer' ? 'Trainer' : 'Trainee'), ENT_QUOTES, 'UTF-8') ?>" readonly class="form-input readonly">
                     </div>
 
                     <?php if ($user['role'] === 'trainer'): ?>

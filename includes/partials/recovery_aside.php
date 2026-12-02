@@ -11,6 +11,6 @@
     </div>
     <div class="panel-typography">
         <h3>Learn from Experts. Build Real Skills.</h3>
-        <p>Connect with skilled mentors, gain hands-on knowledge and grow with a supportive community.</p>
+        <p>Connect with skilled trainers, gain hands-on knowledge and grow with a supportive community.</p>
     </div>
 </aside>

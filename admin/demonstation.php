@@ -1,6 +1,6 @@
 <?php
 // admin/demonstation.php
-// SkillConnect - Interactive Technical Demonstration & Viva Pitch
+// SkillConnect - System Demonstration & Viva Pitch
 require_once __DIR__ . '/../includes/session.php';
 
 define('DEMO_AUTH_HASH', 'b531631ca1ec1dffaf1987510072b30bd0bbd90916bddbd28bfae7f003a52440');
@@ -13,6 +13,52 @@ if (!$hasAccess) {
     header("Location: infoAuth.php");
     exit();
 }
+
+// Compute live pure code metrics (PHP, CSS, JS only - excludes images, SQL, hidden files)
+$codeStats = [
+    'php' => ['files' => 0, 'bytes' => 0, 'lines' => 0],
+    'css' => ['files' => 0, 'bytes' => 0, 'lines' => 0],
+    'js'  => ['files' => 0, 'bytes' => 0, 'lines' => 0],
+];
+
+$projectRoot = realpath(__DIR__ . '/..');
+if ($projectRoot !== false) {
+    $dirIter = new RecursiveDirectoryIterator($projectRoot, FilesystemIterator::SKIP_DOTS);
+    $filterIter = new RecursiveCallbackFilterIterator($dirIter, function ($current) {
+        $name = $current->getFilename();
+        if ($name !== '' && $name[0] === '.') {
+            return false; // Skip .git, .DS_Store, etc.
+        }
+        return true;
+    });
+    $iterator = new RecursiveIteratorIterator($filterIter);
+    foreach ($iterator as $file) {
+        if (!$file->isFile()) {
+            continue;
+        }
+        $ext = strtolower($file->getExtension());
+        if (isset($codeStats[$ext])) {
+            $codeStats[$ext]['files']++;
+            $codeStats[$ext]['bytes'] += (int) $file->getSize();
+            $fileLines = @file($file->getPathname(), FILE_IGNORE_NEW_LINES);
+            if (is_array($fileLines)) {
+                $codeStats[$ext]['lines'] += count($fileLines);
+            }
+        }
+    }
+}
+
+$totalCodeFiles = $codeStats['php']['files'] + $codeStats['css']['files'] + $codeStats['js']['files'];
+$totalCodeLines = $codeStats['php']['lines'] + $codeStats['css']['lines'] + $codeStats['js']['lines'];
+$totalCodeBytes = max(1, $codeStats['php']['bytes'] + $codeStats['css']['bytes'] + $codeStats['js']['bytes']);
+
+$phpPct = round(($codeStats['php']['bytes'] / $totalCodeBytes) * 100, 1);
+$cssPct = round(($codeStats['css']['bytes'] / $totalCodeBytes) * 100, 1);
+$jsPct  = round(max(0, 100 - $phpPct - $cssPct), 1);
+
+$phpKb = number_format($codeStats['php']['bytes'] / 1024, 1) . ' KB';
+$cssKb = number_format($codeStats['css']['bytes'] / 1024, 1) . ' KB';
+$jsKb  = number_format($codeStats['js']['bytes'] / 1024, 1) . ' KB';
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -569,97 +615,386 @@ if (!$hasAccess) {
         }
 
         /* ==========================================================================
-           SLIDE 2: DATABASE (Split: Spacious Table Left & Auto-scroll Purpose Right)
+           SLIDE 2: DATABASE ERD (Abstract Overview -> Stretch & Highlight on Enter)
            ========================================================================== */
-        .db-split-layout {
-            display: grid;
-            grid-template-columns: 1.22fr 0.78fr;
-            gap: 22px;
-            align-items: stretch;
-            min-height: 480px;
+        #slide-2 {
+            padding: 26px 46px 72px;
+            justify-content: center;
         }
 
-        .db-table-side {
+        #slide-2 .slide-top-header {
+            margin-bottom: 16px;
+        }
+
+        .erd-stage {
+            position: relative;
             background: #ffffff;
+            background-image: radial-gradient(#e2e8f0 1.2px, transparent 1.2px);
+            background-size: 22px 22px;
             border: 1px solid var(--border-card);
-            border-radius: 14px;
-            box-shadow: 0 4px 18px rgba(15, 23, 42, 0.05);
-            overflow: hidden;
-            display: flex;
-            flex-direction: column;
+            border-radius: 16px;
+            padding: 32px 34px;
+            box-shadow: 0 8px 28px rgba(15, 23, 42, 0.06);
+            overflow: visible;
         }
 
-        .db-tabs-bar {
-            background: #f8fafc;
-            border-bottom: 1px solid var(--border-card);
-            padding: 10px 14px;
-            display: flex;
-            gap: 8px;
-            overflow-x: auto;
-            scroll-behavior: smooth;
+        .erd-wires-svg {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+            overflow: visible;
         }
 
-        .db-tab-btn {
-            background: #ffffff;
-            border: 1px solid var(--border-card);
-            padding: 7px 15px;
-            border-radius: 7px;
+        .erd-wire-path {
+            fill: none;
+            stroke: #94a3b8;
+            stroke-width: 2;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            transition: stroke 0.28s ease, stroke-width 0.28s ease, opacity 0.28s ease;
+        }
+
+        .erd-wire-path.active {
+            stroke: #2563eb;
+            stroke-width: 2.8;
+            filter: drop-shadow(0 0 4px rgba(37, 99, 235, 0.28));
+        }
+
+        .erd-wire-path.dimmed {
+            stroke: #cbd5e1;
+            stroke-width: 1.5;
+            opacity: 0.55;
+        }
+
+        .erd-wire-dot {
+            fill: #64748b;
+            transition: fill 0.28s ease, opacity 0.28s ease;
+        }
+
+        .erd-wire-dot.active {
+            fill: #2563eb;
+        }
+
+        .erd-wire-dot.dimmed {
+            fill: #cbd5e1;
+            opacity: 0.55;
+        }
+
+        .erd-card-bg {
+            fill: #ffffff;
+            stroke: #94a3b8;
+            stroke-width: 1.4;
+            transition: fill 0.25s ease, stroke 0.25s ease, opacity 0.25s ease;
+        }
+
+        .erd-card-bg.active {
+            fill: #2563eb;
+            stroke: #1d4ed8;
+        }
+
+        .erd-card-bg.dimmed {
+            fill: #f8fafc;
+            stroke: #cbd5e1;
+            opacity: 0.65;
+        }
+
+        .erd-card-txt {
             font-family: var(--font-mono);
-            font-size: 0.84rem;
-            font-weight: 700;
-            color: var(--text-muted);
+            font-size: 10.5px;
+            font-weight: 800;
+            fill: #1e293b;
+            text-anchor: middle;
+            dominant-baseline: central;
+            transition: fill 0.25s ease, opacity 0.25s ease;
+        }
+
+        .erd-card-txt.active {
+            fill: #ffffff;
+        }
+
+        .erd-card-txt.dimmed {
+            fill: #94a3b8;
+            opacity: 0.65;
+        }
+
+        .erd-grid {
+            position: relative;
+            z-index: 2;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            row-gap: 72px;
+            column-gap: 64px;
+            align-items: start;
+        }
+
+        .erd-table {
+            background: #ffffff;
+            border: 1.5px solid #94a3b8;
+            border-top: 4px solid #64748b;
+            border-radius: 11px;
+            box-shadow: 0 5px 16px rgba(15, 23, 42, 0.06);
             cursor: pointer;
-            transition: all 0.2s;
-            white-space: nowrap;
+            overflow: hidden;
+            transition: transform 0.32s cubic-bezier(0.16, 1, 0.3, 1),
+                        box-shadow 0.32s cubic-bezier(0.16, 1, 0.3, 1),
+                        border-color 0.25s ease,
+                        opacity 0.25s ease,
+                        filter 0.25s ease;
+        }
+
+        .erd-table[data-accent="blue"]   { border-top-color: #2563eb; }
+        .erd-table[data-accent="purple"] { border-top-color: #7c3aed; }
+        .erd-table[data-accent="green"]  { border-top-color: #059669; }
+        .erd-table[data-accent="amber"]  { border-top-color: #d97706; }
+
+        .erd-table:hover {
+            border-color: var(--primary);
+            box-shadow: 0 10px 24px rgba(37, 99, 235, 0.16);
+            transform: translateY(-2px);
+        }
+
+        .erd-table.dimmed {
+            opacity: 0.45;
+            filter: grayscale(15%);
+            transform: scale(0.98);
+        }
+
+        .erd-table.highlighted {
+            opacity: 1;
+            filter: none;
+            transform: translateY(-2px);
+            border: 2px solid var(--primary);
+            border-top: 4px solid var(--primary);
+            box-shadow: 0 20px 40px -10px rgba(37, 99, 235, 0.28), 0 0 0 4px rgba(37, 99, 235, 0.12);
+            z-index: 10;
+        }
+
+        .erd-table-header {
+            padding: 14px 16px;
+            background: #f8fafc;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            transition: background 0.25s ease, color 0.25s ease;
+        }
+
+        .erd-table.highlighted .erd-table-header {
+            background: linear-gradient(135deg, #2563eb, #1d4ed8);
+            color: #ffffff;
+            padding: 11px 15px;
+        }
+
+        .erd-table-title-wrap {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            min-width: 0;
+        }
+
+        .erd-table-icon {
+            color: var(--primary);
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+        }
+
+        .erd-table.highlighted .erd-table-icon {
+            color: #ffffff;
+        }
+
+        .erd-table-name {
+            font-family: var(--font-mono);
+            font-size: 0.98rem;
+            font-weight: 800;
+            color: var(--text-heading);
+            letter-spacing: -0.2px;
+        }
+
+        .erd-table.highlighted .erd-table-name {
+            color: #ffffff;
+        }
+
+        .erd-table-kind {
+            font-family: var(--font-mono);
+            font-size: 0.68rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            padding: 3px 8px;
+            border-radius: 5px;
+            background: #e2e8f0;
+            color: #334155;
             flex-shrink: 0;
         }
 
-        .db-tab-btn.active {
-            background: linear-gradient(135deg, #2563eb, #1d4ed8);
+        .erd-table.highlighted .erd-table-kind {
+            background: rgba(255, 255, 255, 0.22);
             color: #ffffff;
-            border-color: #2563eb;
-            box-shadow: 0 2px 8px rgba(37, 99, 235, 0.25);
         }
 
-        .db-table-content {
-            padding: 16px 20px;
-            flex: 1;
+        .erd-table-attrs {
+            max-height: 0;
+            opacity: 0;
+            overflow: hidden;
+            border-top: 0 solid var(--border-light);
+            background: #ffffff;
+            transition: max-height 0.34s cubic-bezier(0.16, 1, 0.3, 1),
+                        opacity 0.24s ease,
+                        padding 0.28s ease;
+        }
+
+        /* Show ~6 rows cleanly on highlight; manual scroll inside card if table has more */
+        .erd-table.highlighted .erd-table-attrs {
+            max-height: 170px;
+            opacity: 1;
             overflow-y: auto;
-            scroll-behavior: smooth;
+            border-top-width: 1px;
+            padding: 4px 0;
+            scrollbar-width: thin;
+            scrollbar-color: #cbd5e1 transparent;
         }
 
-        .schema-view-table {
-            width: 100%;
-            border-collapse: collapse;
+        .erd-table-scroll-hint {
+            display: none;
             font-family: var(--font-mono);
-            font-size: 0.84rem;
-            table-layout: auto;
+            font-size: 0.66rem;
+            font-weight: 700;
+            color: var(--primary);
+            background: #eff6ff;
+            border-top: 1px solid #dbeafe;
+            text-align: center;
+            padding: 3px 8px;
         }
 
-        .schema-view-table th {
-            text-align: left;
-            padding: 8px 10px;
+        .erd-table.highlighted .erd-table-scroll-hint.visible {
+            display: block;
+        }
+
+        .erd-attr-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding: 4.5px 13px;
+            font-family: var(--font-mono);
+            font-size: 0.74rem;
+            line-height: 1.35;
+            border-bottom: 1px solid #f1f5f9;
+        }
+
+        .erd-attr-row:last-child {
+            border-bottom: none;
+        }
+
+        .erd-attr-left {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            min-width: 0;
+        }
+
+        .erd-attr-name {
+            font-weight: 700;
+            color: var(--text-heading);
+            white-space: nowrap;
+        }
+
+        .erd-attr-type {
+            color: #64748b;
+            font-size: 0.67rem;
+            font-weight: 600;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .erd-key-tag {
+            font-size: 0.62rem;
+            font-weight: 800;
+            padding: 1px 5px;
+            border-radius: 4px;
+            flex-shrink: 0;
+            letter-spacing: 0.3px;
+        }
+
+        .erd-key-pk {
+            background: #fef3c7;
+            color: #b45309;
+            border: 1px solid #fde68a;
+        }
+
+        .erd-key-fk {
+            background: #eff6ff;
+            color: #1d4ed8;
+            border: 1px solid #bfdbfe;
+        }
+
+        .erd-key-uq {
+            background: #f5f3ff;
+            color: #6d28d9;
+            border: 1px solid #ddd6fe;
+        }
+
+        .erd-key-idx {
             background: #f1f5f9;
+            color: #475569;
+            border: 1px solid #cbd5e1;
+        }
+
+        .erd-key-col {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #cbd5e1;
+            display: inline-block;
+            flex-shrink: 0;
+            margin: 0 5px;
+        }
+
+        .erd-presenter-bar {
+            margin-top: 16px;
+            background: #ffffff;
+            border: 1px solid var(--border-card);
+            border-left: 5px solid var(--primary);
+            border-radius: 12px;
+            padding: 14px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+            box-shadow: 0 4px 18px rgba(15, 23, 42, 0.06);
+        }
+
+        .erd-presenter-heading {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 4px;
+            flex-wrap: wrap;
+        }
+
+        .erd-presenter-heading h4 {
+            font-size: 1.08rem;
             color: var(--text-heading);
             font-weight: 800;
-            border-bottom: 2px solid var(--border-card);
-            font-size: 0.78rem;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-            position: sticky;
-            top: 0;
-            z-index: 5;
+            margin: 0;
         }
 
-        .schema-view-table td {
-            padding: 8px 10px;
-            border-bottom: 1px solid var(--border-light);
+        .erd-presenter-bar .purpose-badge {
+            margin-bottom: 0;
+            padding: 2px 9px;
+            font-size: 0.7rem;
+        }
+
+        .erd-presenter-bar .presenter-text p {
+            font-size: 0.92rem;
             color: var(--text-body);
-            word-break: break-word;
-        }
-
-        .schema-view-table tr:hover {
-            background: #f8fafc;
+            max-width: 720px;
+            line-height: 1.45;
         }
 
         .badge-pk {
@@ -704,17 +1039,6 @@ if (!$hasAccess) {
         .col-type {
             color: #475569;
             font-weight: 600;
-        }
-
-        .db-purpose-side {
-            background: #ffffff;
-            border: 1px solid var(--border-card);
-            border-radius: 14px;
-            padding: 26px;
-            box-shadow: 0 4px 18px rgba(15, 23, 42, 0.05);
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
         }
 
         .purpose-badge {
@@ -775,7 +1099,8 @@ if (!$hasAccess) {
             grid-template-columns: 1fr 1fr;
             gap: 22px;
             align-items: stretch;
-            min-height: 460px;
+            height: 445px;
+            max-height: 445px;
         }
 
         .dir-tree-window {
@@ -786,6 +1111,7 @@ if (!$hasAccess) {
             overflow: hidden;
             display: flex;
             flex-direction: column;
+            min-height: 0;
         }
 
         .dir-window-titlebar {
@@ -1048,14 +1374,13 @@ if (!$hasAccess) {
             background: #e2e8f0;
         }
 
-        .bar-slice-css { background: #563d7c; width: 57.2%; }
-        .bar-slice-php { background: #4F5D95; width: 36.2%; }
-        .bar-slice-js  { background: #f1e05a; width: 6.0%; }
-        .bar-slice-sql { background: #e38c00; width: 0.7%; }
+        .bar-slice-php { background: #4F5D95; }
+        .bar-slice-css { background: #563d7c; }
+        .bar-slice-js  { background: #eab308; }
 
         .legend-row {
             display: grid;
-            grid-template-columns: repeat(4, 1fr);
+            grid-template-columns: repeat(3, 1fr);
             gap: 16px;
             margin-bottom: 30px;
         }
@@ -1076,9 +1401,9 @@ if (!$hasAccess) {
             border-radius: 50%;
         }
 
-        .dot-css { background: #563d7c; }
         .dot-php { background: #4F5D95; }
-        .dot-js  { background: #f1e05a; }
+        .dot-css { background: #563d7c; }
+        .dot-js  { background: #eab308; }
         .dot-sql { background: #e38c00; }
 
         .kpi-row {
@@ -1313,7 +1638,7 @@ if (!$hasAccess) {
                     </div>
                     <h1 class="overview-heading">Bridging The Practical Skill Gap In <span>Tech Education</span></h1>
                     <p class="overview-subtext">
-                        SkillConnect links aspiring student developers directly with verified senior mentors for structured learning paths, project reviews, and placement guidance without middlemen.
+                        SkillConnect links aspiring student developers directly with verified senior trainers for structured learning paths, project reviews, and placement guidance without middlemen.
                     </p>
 
                     <div class="overview-cards-row">
@@ -1324,7 +1649,7 @@ if (!$hasAccess) {
                                 </div>
                                 <h3>Direct Peer Mentorship</h3>
                             </div>
-                            <p>Trainees connect 1-on-1 with mentors who already walked the path and cracked industry roles.</p>
+                            <p>Trainees connect 1-on-1 with trainers who already walked the path and cracked industry roles.</p>
                         </div>
                         <div class="overview-stat-card card-green">
                             <div class="overview-card-header">
@@ -1360,7 +1685,7 @@ if (!$hasAccess) {
                 <div class="slide-top-header">
                     <span class="section-tag">Core Workflow</span>
                     <h2 class="section-title">How SkillConnect Works</h2>
-                    <p class="section-desc">A guided 4-stage pipeline connecting learners to mentors from onboarding to direct peer collaboration.</p>
+                    <p class="section-desc">A guided 4-stage pipeline connecting learners to trainers from onboarding to direct peer collaboration.</p>
                 </div>
 
                 <div class="pipeline-container">
@@ -1375,7 +1700,7 @@ if (!$hasAccess) {
                                 </svg>
                             </div>
                             <h3>Role &amp; Skill Intake</h3>
-                            <p>Trainees choose 1–3 target goals. Mentors list domain expertise &amp; seniority tier.</p>
+                            <p>Trainees choose 1–3 target goals. Trainers list domain expertise &amp; seniority tier.</p>
                             <span class="pipeline-tag">user_skills table</span>
                         </div>
 
@@ -1389,7 +1714,7 @@ if (!$hasAccess) {
                                 </svg>
                             </div>
                             <h3>Smart Match Engine</h3>
-                            <p>Custom usort() algorithm ranks mentors by skill match count, mentee load &amp; seniority.</p>
+                            <p>Custom usort() algorithm ranks trainers by skill match count, trainee load &amp; seniority.</p>
                             <span class="pipeline-tag">Multi-tier usort()</span>
                         </div>
 
@@ -1404,7 +1729,7 @@ if (!$hasAccess) {
                                 </svg>
                             </div>
                             <h3>Handshake Protocol</h3>
-                            <p>1-click requests enter pending state. Mentors accept or reject with instant alerts.</p>
+                            <p>1-click requests enter pending state. Trainers accept or reject with instant alerts.</p>
                             <span class="pipeline-tag">mentorships state</span>
                         </div>
 
@@ -1426,7 +1751,7 @@ if (!$hasAccess) {
                     <div class="pipeline-presenter-bar">
                         <div class="presenter-text">
                             <h4 id="pipeline-title">Stage 1: Role &amp; Skill Intake</h4>
-                            <p id="pipeline-desc">Trainees pick up to 3 target skills to master. Mentors declare their experience level and domain expertise.</p>
+                            <p id="pipeline-desc">Trainees pick up to 3 target skills to master. Trainers declare their experience level and domain expertise.</p>
                         </div>
                         <div class="btn-group-nav">
                             <button type="button" class="prev-prompt-btn" onclick="prevAction()">
@@ -1441,53 +1766,39 @@ if (!$hasAccess) {
                 </div>
             </section>
 
-            <!-- SLIDE 2: Database Architecture (Spacious Table & Auto-scroll) -->
+            <!-- SLIDE 2: Database Architecture (HTML/CSS ERD) -->
             <section class="slide-frame" id="slide-2">
                 <div class="slide-top-header">
                     <span class="section-tag">Database Architecture</span>
-                    <h2 class="section-title">Relational Schema &amp; Data Model</h2>
-                    <p class="section-desc">Six normalized tables with composite primary keys, compound indexes, and ON DELETE CASCADE integrity constraints.</p>
+                    <h2 class="section-title">Entity-Relationship Diagram (ERD)</h2>
+                    <p class="section-desc">Six normalized tables connected with 1:M relationships across SkillConnect.</p>
                 </div>
 
-                <div class="db-split-layout">
-                    <!-- Left: Table Schema View -->
-                    <div class="db-table-side">
-                        <div class="db-tabs-bar" id="db-tabs-bar">
-                            <button type="button" class="db-tab-btn active" id="db-tab-0" onclick="setDbTable(0)">users</button>
-                            <button type="button" class="db-tab-btn" id="db-tab-1" onclick="setDbTable(1)">skills</button>
-                            <button type="button" class="db-tab-btn" id="db-tab-2" onclick="setDbTable(2)">user_skills</button>
-                            <button type="button" class="db-tab-btn" id="db-tab-3" onclick="setDbTable(3)">mentorships</button>
-                            <button type="button" class="db-tab-btn" id="db-tab-4" onclick="setDbTable(4)">saved_trainers</button>
-                            <button type="button" class="db-tab-btn" id="db-tab-5" onclick="setDbTable(5)">notifications</button>
-                        </div>
-                        <div class="db-table-content" id="db-table-content">
-                            <!-- Dynamic Table Schema populated by JS -->
-                        </div>
+                <!-- ERD Canvas -->
+                <div class="erd-stage" id="erd-stage">
+                    <svg class="erd-wires-svg" id="erd-wires-svg" aria-hidden="true"></svg>
+                    <div class="erd-grid" id="erd-grid">
+                        <!-- Dynamically populated 3x2 ERD table entities -->
                     </div>
+                </div>
 
-                    <!-- Right: Table Purpose & Architectural Role -->
-                    <div class="db-purpose-side">
-                        <div>
-                            <span class="purpose-badge" id="db-purpose-badge">PRIMARY USER ENTITY</span>
-                            <h3 class="purpose-title" id="db-purpose-title">users</h3>
-                            <p class="purpose-desc" id="db-purpose-desc">
-                                Core user entity holding authentication credentials, role segregation, onboarding completion status, and cryptographic security recovery hashes.
-                            </p>
-                            <ul class="purpose-points-list" id="db-purpose-points">
-                                <li><span class="point-icon">✓</span> <span><strong>Role-Based Access:</strong> Enforces distinct trainee, trainer, and admin permissions.</span></li>
-                                <li><span class="point-icon">✓</span> <span><strong>Password Security:</strong> Bcrypt hashing with cost factor 10.</span></li>
-                                <li><span class="point-icon">✓</span> <span><strong>Security Recovery:</strong> Case-insensitive hashed security answers.</span></li>
-                            </ul>
+                <!-- Guided Purpose & Presenter Bar -->
+                <div class="erd-presenter-bar">
+                    <div class="presenter-text">
+                        <div class="erd-presenter-heading">
+                            <span class="purpose-badge" id="erd-purpose-badge">ERD OVERVIEW</span>
+                            <h4 id="erd-purpose-title">6 Normalized Tables &amp; 1:M Relationships</h4>
                         </div>
-                        <div class="btn-group-nav" style="justify-content: flex-end;">
-                            <button type="button" class="prev-prompt-btn" onclick="prevAction()">
-                                <span>&larr; Prev Table</span>
-                            </button>
-                            <button type="button" class="next-prompt-btn" onclick="nextDbTable()">
-                                <span id="db-btn-text">Next Table (skills)</span>
-                                <span class="kbd-pill" style="background:#1d4ed8; color:#fff; border-color:#3b82f6;">Enter ↵</span>
-                            </button>
-                        </div>
+                        <p id="erd-purpose-desc">High-level relational layout linking users, skills, mentorship requests, saved trainers, and notifications.</p>
+                    </div>
+                    <div class="btn-group-nav">
+                        <button type="button" class="prev-prompt-btn" onclick="prevAction()">
+                            <span>&larr; Back</span>
+                        </button>
+                        <button type="button" class="next-prompt-btn" onclick="nextDbTable()">
+                            <span id="db-btn-text">Inspect: users</span>
+                            <span class="kbd-pill" style="background:#1d4ed8; color:#fff; border-color:#3b82f6;">Enter ↵</span>
+                        </button>
                     </div>
                 </div>
             </section>
@@ -1497,7 +1808,7 @@ if (!$hasAccess) {
                 <div class="slide-top-header">
                     <span class="section-tag">Code Organization</span>
                     <h2 class="section-title">Project Directory &amp; File Structure</h2>
-                    <p class="section-desc">Modular procedural architecture with isolated backend request handlers, middleware security, and presentation views.</p>
+                    <p class="section-desc">All application code folders and files organized by role: controllers, shared helpers, admin, assets, and pages.</p>
                 </div>
 
                 <div class="dir-split-layout">
@@ -1512,169 +1823,24 @@ if (!$hasAccess) {
                                 </div>
                                 <span style="font-weight:800; font-size:0.8rem; color:#334155;">EXPLORER: SKILLCONNECT</span>
                             </div>
-                            <span class="kbd-pill" style="font-size:0.72rem; color:var(--primary);">VS Code Layout</span>
+                            <span class="kbd-pill" style="font-size:0.72rem; color:var(--primary);"><?= $totalCodeFiles ?> Code Files</span>
                         </div>
 
-                        <div class="dir-window-body">
-                            <!-- Folder 0: actions/ -->
-                            <div class="tree-folder-group">
-                                <div class="tree-folder-row active-folder" id="dir-row-0" onclick="setDirFolder(0)">
-                                    <div class="tree-folder-left">
-                                        <span id="folder-icon-0" style="color:#d97706; font-size:1.05rem;">📂</span>
-                                        <span>actions/</span>
-                                    </div>
-                                    <span style="font-size:0.75rem; color:var(--primary); font-weight:700;">Backend Controllers</span>
-                                </div>
-                                <div class="tree-file-list" id="files-list-0">
-                                    <div class="tree-file-item">
-                                        <span class="vsc-icon"><svg width="16" height="16" viewBox="0 0 256 256"><rect width="256" height="256" rx="40" fill="#777bb4"/><text x="128" y="160" font-family="sans-serif" font-weight="900" font-size="90" fill="#fff" text-anchor="middle">PHP</text></svg></span>
-                                        <span>auth_process.php</span>
-                                    </div>
-                                    <div class="tree-file-item">
-                                        <span class="vsc-icon"><svg width="16" height="16" viewBox="0 0 256 256"><rect width="256" height="256" rx="40" fill="#777bb4"/><text x="128" y="160" font-family="sans-serif" font-weight="900" font-size="90" fill="#fff" text-anchor="middle">PHP</text></svg></span>
-                                        <span>mentorship_process.php</span>
-                                    </div>
-                                    <div class="tree-file-item">
-                                        <span class="vsc-icon"><svg width="16" height="16" viewBox="0 0 256 256"><rect width="256" height="256" rx="40" fill="#777bb4"/><text x="128" y="160" font-family="sans-serif" font-weight="900" font-size="90" fill="#fff" text-anchor="middle">PHP</text></svg></span>
-                                        <span>message_process.php</span>
-                                    </div>
-                                    <div class="tree-file-item">
-                                        <span class="vsc-icon"><svg width="16" height="16" viewBox="0 0 256 256"><rect width="256" height="256" rx="40" fill="#777bb4"/><text x="128" y="160" font-family="sans-serif" font-weight="900" font-size="90" fill="#fff" text-anchor="middle">PHP</text></svg></span>
-                                        <span>profile_update.php</span>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <!-- Folder 1: includes/ -->
-                            <div class="tree-folder-group">
-                                <div class="tree-folder-row" id="dir-row-1" onclick="setDirFolder(1)">
-                                    <div class="tree-folder-left">
-                                        <span id="folder-icon-1" style="color:#d97706; font-size:1.05rem;">📁</span>
-                                        <span>includes/</span>
-                                    </div>
-                                    <span style="font-size:0.75rem; color:var(--text-muted); font-weight:700;">Middleware &amp; Guards</span>
-                                </div>
-                                <div class="tree-file-list" id="files-list-1" style="display:none;">
-                                    <div class="tree-file-item">
-                                        <span class="vsc-icon"><svg width="16" height="16" viewBox="0 0 256 256"><rect width="256" height="256" rx="40" fill="#777bb4"/><text x="128" y="160" font-family="sans-serif" font-weight="900" font-size="90" fill="#fff" text-anchor="middle">PHP</text></svg></span>
-                                        <span>auth.php</span>
-                                    </div>
-                                    <div class="tree-file-item">
-                                        <span class="vsc-icon"><svg width="16" height="16" viewBox="0 0 256 256"><rect width="256" height="256" rx="40" fill="#777bb4"/><text x="128" y="160" font-family="sans-serif" font-weight="900" font-size="90" fill="#fff" text-anchor="middle">PHP</text></svg></span>
-                                        <span>session.php</span>
-                                    </div>
-                                    <div class="tree-file-item">
-                                        <span class="vsc-icon"><svg width="16" height="16" viewBox="0 0 256 256"><rect width="256" height="256" rx="40" fill="#777bb4"/><text x="128" y="160" font-family="sans-serif" font-weight="900" font-size="90" fill="#fff" text-anchor="middle">PHP</text></svg></span>
-                                        <span>db_connect.php</span>
-                                    </div>
-                                    <div class="tree-file-item">
-                                        <span class="vsc-icon"><svg width="16" height="16" viewBox="0 0 256 256"><rect width="256" height="256" rx="40" fill="#777bb4"/><text x="128" y="160" font-family="sans-serif" font-weight="900" font-size="90" fill="#fff" text-anchor="middle">PHP</text></svg></span>
-                                        <span>partials/sidebar.php</span>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <!-- Folder 2: admin/ -->
-                            <div class="tree-folder-group">
-                                <div class="tree-folder-row" id="dir-row-2" onclick="setDirFolder(2)">
-                                    <div class="tree-folder-left">
-                                        <span id="folder-icon-2" style="color:#d97706; font-size:1.05rem;">📁</span>
-                                        <span>admin/</span>
-                                    </div>
-                                    <span style="font-size:0.75rem; color:var(--text-muted); font-weight:700;">Admin Control Room</span>
-                                </div>
-                                <div class="tree-file-list" id="files-list-2" style="display:none;">
-                                    <div class="tree-file-item">
-                                        <span class="vsc-icon"><svg width="16" height="16" viewBox="0 0 256 256"><rect width="256" height="256" rx="40" fill="#777bb4"/><text x="128" y="160" font-family="sans-serif" font-weight="900" font-size="90" fill="#fff" text-anchor="middle">PHP</text></svg></span>
-                                        <span>dashboard.php</span>
-                                    </div>
-                                    <div class="tree-file-item">
-                                        <span class="vsc-icon"><svg width="16" height="16" viewBox="0 0 256 256"><rect width="256" height="256" rx="40" fill="#777bb4"/><text x="128" y="160" font-family="sans-serif" font-weight="900" font-size="90" fill="#fff" text-anchor="middle">PHP</text></svg></span>
-                                        <span>manage_users.php</span>
-                                    </div>
-                                    <div class="tree-file-item">
-                                        <span class="vsc-icon"><svg width="16" height="16" viewBox="0 0 256 256"><rect width="256" height="256" rx="40" fill="#777bb4"/><text x="128" y="160" font-family="sans-serif" font-weight="900" font-size="90" fill="#fff" text-anchor="middle">PHP</text></svg></span>
-                                        <span>manage_skills.php</span>
-                                    </div>
-                                    <div class="tree-file-item">
-                                        <span class="vsc-icon"><svg width="16" height="16" viewBox="0 0 256 256"><rect width="256" height="256" rx="40" fill="#777bb4"/><text x="128" y="160" font-family="sans-serif" font-weight="900" font-size="90" fill="#fff" text-anchor="middle">PHP</text></svg></span>
-                                        <span>infoAuth.php</span>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <!-- Folder 3: assets/ -->
-                            <div class="tree-folder-group">
-                                <div class="tree-folder-row" id="dir-row-3" onclick="setDirFolder(3)">
-                                    <div class="tree-folder-left">
-                                        <span id="folder-icon-3" style="color:#d97706; font-size:1.05rem;">📁</span>
-                                        <span>assets/</span>
-                                    </div>
-                                    <span style="font-size:0.75rem; color:var(--text-muted); font-weight:700;">Design Tokens &amp; JS</span>
-                                </div>
-                                <div class="tree-file-list" id="files-list-3" style="display:none;">
-                                    <div class="tree-file-item">
-                                        <span class="vsc-icon"><svg width="16" height="16" viewBox="0 0 256 256"><rect width="256" height="256" rx="40" fill="#2563eb"/><text x="128" y="160" font-family="sans-serif" font-weight="900" font-size="90" fill="#fff" text-anchor="middle">CSS</text></svg></span>
-                                        <span>css/style.css</span>
-                                    </div>
-                                    <div class="tree-file-item">
-                                        <span class="vsc-icon"><svg width="16" height="16" viewBox="0 0 256 256"><rect width="256" height="256" rx="40" fill="#2563eb"/><text x="128" y="160" font-family="sans-serif" font-weight="900" font-size="90" fill="#fff" text-anchor="middle">CSS</text></svg></span>
-                                        <span>css/admin.css</span>
-                                    </div>
-                                    <div class="tree-file-item">
-                                        <span class="vsc-icon"><svg width="16" height="16" viewBox="0 0 256 256"><rect width="256" height="256" rx="40" fill="#f59e0b"/><text x="128" y="160" font-family="sans-serif" font-weight="900" font-size="100" fill="#000" text-anchor="middle">JS</text></svg></span>
-                                        <span>js/nav.js</span>
-                                    </div>
-                                    <div class="tree-file-item">
-                                        <span class="vsc-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="#e11d48"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg></span>
-                                        <span>images/skillconnect-logo.svg</span>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <!-- Folder 4: Root Application Pages -->
-                            <div class="tree-folder-group">
-                                <div class="tree-folder-row" id="dir-row-4" onclick="setDirFolder(4)">
-                                    <div class="tree-folder-left">
-                                        <span id="folder-icon-4" style="color:#d97706; font-size:1.05rem;">📁</span>
-                                        <span>Root Views</span>
-                                    </div>
-                                    <span style="font-size:0.75rem; color:var(--text-muted); font-weight:700;">Presentation Views</span>
-                                </div>
-                                <div class="tree-file-list" id="files-list-4" style="display:none;">
-                                    <div class="tree-file-item">
-                                        <span class="vsc-icon"><svg width="16" height="16" viewBox="0 0 256 256"><rect width="256" height="256" rx="40" fill="#777bb4"/><text x="128" y="160" font-family="sans-serif" font-weight="900" font-size="90" fill="#fff" text-anchor="middle">PHP</text></svg></span>
-                                        <span>index.php</span>
-                                    </div>
-                                    <div class="tree-file-item">
-                                        <span class="vsc-icon"><svg width="16" height="16" viewBox="0 0 256 256"><rect width="256" height="256" rx="40" fill="#777bb4"/><text x="128" y="160" font-family="sans-serif" font-weight="900" font-size="90" fill="#fff" text-anchor="middle">PHP</text></svg></span>
-                                        <span>dashboard.php</span>
-                                    </div>
-                                    <div class="tree-file-item">
-                                        <span class="vsc-icon"><svg width="16" height="16" viewBox="0 0 256 256"><rect width="256" height="256" rx="40" fill="#777bb4"/><text x="128" y="160" font-family="sans-serif" font-weight="900" font-size="90" fill="#fff" text-anchor="middle">PHP</text></svg></span>
-                                        <span>search.php</span>
-                                    </div>
-                                    <div class="tree-file-item">
-                                        <span class="vsc-icon"><svg width="16" height="16" viewBox="0 0 256 256"><rect width="256" height="256" rx="40" fill="#777bb4"/><text x="128" y="160" font-family="sans-serif" font-weight="900" font-size="90" fill="#fff" text-anchor="middle">PHP</text></svg></span>
-                                        <span>messages.php</span>
-                                    </div>
-                                </div>
-                            </div>
+                        <div class="dir-window-body" id="dir-window-body">
+                            <!-- Dynamically populated full code tree -->
                         </div>
                     </div>
 
-                    <!-- Right: Directory Purpose & Explanation -->
+                    <!-- Right: Simple Folder Purpose -->
                     <div class="dir-detail-window">
                         <div>
-                            <span class="purpose-badge" id="dir-purpose-badge">ATOMIC CONTROLLER MODULE</span>
-                            <h3 class="purpose-title" id="dir-purpose-title">actions/ Directory</h3>
+                            <span class="purpose-badge" id="dir-purpose-badge">BACKEND ACTIONS</span>
+                            <h3 class="purpose-title" id="dir-purpose-title">actions/ Folder</h3>
                             <p class="purpose-desc" id="dir-purpose-desc">
-                                Contains all state-changing backend processors. Every POST submission is routed here for strict CSRF verification, input sanitization, rate limiting, and atomic database execution.
+                                Handles all form submissions and user actions safely on the server.
                             </p>
                             <ul class="purpose-points-list" id="dir-purpose-points">
-                                <li><span class="point-icon">✓</span> <span><strong>auth_process.php:</strong> Registration, Bcrypt password hashing, sign-in rate-limiting.</span></li>
-                                <li><span class="point-icon">✓</span> <span><strong>mentorship_process.php:</strong> Manages state machine for connection requests and unlinking.</span></li>
-                                <li><span class="point-icon">✓</span> <span><strong>message_process.php:</strong> Real-time messaging delivery between connected peers.</span></li>
+                                <!-- Populated by JS -->
                             </ul>
                         </div>
                         <div class="btn-group-nav" style="justify-content: flex-end;">
@@ -1839,7 +2005,7 @@ if (!$hasAccess) {
                 <div class="slide-top-header">
                     <span class="section-tag">Repository Analytics</span>
                     <h2 class="section-title">Codebase Composition &amp; Metrics</h2>
-                    <p class="section-desc">Physical breakdown of source lines of code and file count across the project.</p>
+                    <p class="section-desc">Source code breakdown across PHP, CSS, and JavaScript files.</p>
                 </div>
 
                 <div class="stats-main-card">
@@ -1850,45 +2016,39 @@ if (!$hasAccess) {
                             </svg>
                             <span>SkillConnect / main</span>
                         </div>
-                        <span class="kbd-pill" style="color:var(--primary); background:#eff6ff; border-color:#bfdbfe; font-size:0.8rem;">Local Build Verified</span>
                     </div>
 
-                    <!-- Multi-segment Colored Language Bar -->
+                    <!-- Multi-segment Colored Language Bar (Sized by Actual Code File Size) -->
                     <div class="github-bar-track">
-                        <div class="bar-slice-css" title="CSS3: 57.2%"></div>
-                        <div class="bar-slice-php" title="PHP: 36.2%"></div>
-                        <div class="bar-slice-js" title="JavaScript: 6.0%"></div>
-                        <div class="bar-slice-sql" title="SQL: 0.7%"></div>
+                        <div class="bar-slice-php" style="width: <?= $phpPct ?>%;" title="PHP: <?= $phpPct ?>% (<?= $phpKb ?>)"></div>
+                        <div class="bar-slice-css" style="width: <?= $cssPct ?>%;" title="CSS3: <?= $cssPct ?>% (<?= $cssKb ?>)"></div>
+                        <div class="bar-slice-js" style="width: <?= $jsPct ?>%;" title="JavaScript: <?= $jsPct ?>% (<?= $jsKb ?>)"></div>
                     </div>
 
-                    <!-- Language Legend -->
+                    <!-- Language Legend (Percentage + Actual File Size) -->
                     <div class="legend-row">
                         <div class="legend-chip">
-                            <span class="legend-dot dot-css"></span>
-                            <span>CSS3 <strong>57.2%</strong></span>
+                            <span class="legend-dot dot-php"></span>
+                            <span>PHP <strong><?= $phpPct ?>%</strong> <span style="color:var(--text-muted); font-size:0.82rem;">(<?= $phpKb ?>)</span></span>
                         </div>
                         <div class="legend-chip">
-                            <span class="legend-dot dot-php"></span>
-                            <span>PHP <strong>36.2%</strong></span>
+                            <span class="legend-dot dot-css"></span>
+                            <span>CSS3 <strong><?= $cssPct ?>%</strong> <span style="color:var(--text-muted); font-size:0.82rem;">(<?= $cssKb ?>)</span></span>
                         </div>
                         <div class="legend-chip">
                             <span class="legend-dot dot-js"></span>
-                            <span>JavaScript <strong>6.0%</strong></span>
-                        </div>
-                        <div class="legend-chip">
-                            <span class="legend-dot dot-sql"></span>
-                            <span>SQL &amp; Assets <strong>0.7%</strong></span>
+                            <span>JavaScript <strong><?= $jsPct ?>%</strong> <span style="color:var(--text-muted); font-size:0.82rem;">(<?= $jsKb ?>)</span></span>
                         </div>
                     </div>
 
                     <!-- Key KPIs -->
                     <div class="kpi-row">
                         <div class="kpi-card">
-                            <div class="kpi-val">48</div>
-                            <div class="kpi-name">Source Files</div>
+                            <div class="kpi-val"><?= $totalCodeFiles ?></div>
+                            <div class="kpi-name">Code Files</div>
                         </div>
                         <div class="kpi-card">
-                            <div class="kpi-val">32,278</div>
+                            <div class="kpi-val"><?= number_format($totalCodeLines) ?></div>
                             <div class="kpi-name">Lines of Code</div>
                         </div>
                         <div class="kpi-card">
@@ -1955,7 +2115,7 @@ if (!$hasAccess) {
 
         // Sub-step indices for interactive slides
         let pipelineStep = 1; // 1 to 4
-        let currentDbTable = 0; // 0 to 5
+        let currentDbTable = -1; // -1 = Abstract ERD Overview, 0 to 5 = Stretched Table
         let currentDirFolder = 0; // 0 to 4
         let currentTechTab = 0; // 0 to 3
 
@@ -1999,6 +2159,9 @@ if (!$hasAccess) {
             if (index >= 0 && index < TOTAL_SLIDES) {
                 currentSlide = index;
                 updatePresentationUI();
+                if (index === 2) {
+                    setDbTable(-1);
+                }
             }
         }
 
@@ -2006,6 +2169,9 @@ if (!$hasAccess) {
             if (currentSlide < TOTAL_SLIDES - 1) {
                 currentSlide++;
                 updatePresentationUI();
+                if (currentSlide === 2) {
+                    setDbTable(-1);
+                }
             } else {
                 window.location.href = '../index.php';
             }
@@ -2032,12 +2198,12 @@ if (!$hasAccess) {
                     nextSlide();
                 }
             } else if (currentSlide === 2) {
-                // Database Schema: Step through tables 0 -> 1 -> 2 -> 3 -> 4 -> 5
+                // Database ERD: Step through Abstract (-1) -> 0 -> 1 -> 2 -> 3 -> 4 -> 5
                 if (currentDbTable < 5) {
                     currentDbTable++;
                     setDbTable(currentDbTable);
                 } else {
-                    currentDbTable = 0;
+                    currentDbTable = -1;
                     nextSlide();
                 }
             } else if (currentSlide === 3) {
@@ -2073,8 +2239,8 @@ if (!$hasAccess) {
                     goToSlide(0);
                 }
             } else if (currentSlide === 2) {
-                // Database Schema: Step backwards 5 -> 4 -> 3 -> 2 -> 1 -> 0 -> How it Works
-                if (currentDbTable > 0) {
+                // Database ERD: Step backwards 5 -> 4 -> 3 -> 2 -> 1 -> 0 -> Abstract (-1) -> How It Works
+                if (currentDbTable > -1) {
                     currentDbTable--;
                     setDbTable(currentDbTable);
                 } else {
@@ -2083,13 +2249,12 @@ if (!$hasAccess) {
                     setPipelineStep(4);
                 }
             } else if (currentSlide === 3) {
-                // Project Directory: Step backwards 4 -> 3 -> 2 -> 1 -> 0 -> Database
+                // Project Directory: Step backwards 4 -> 3 -> 2 -> 1 -> 0 -> Database (last table)
                 if (currentDirFolder > 0) {
                     currentDirFolder--;
                     setDirFolder(currentDirFolder);
                 } else {
                     goToSlide(2);
-                    currentDbTable = 5;
                     setDbTable(5);
                 }
             } else if (currentSlide === 4) {
@@ -2137,17 +2302,17 @@ if (!$hasAccess) {
         const pipelineInfo = {
             1: {
                 title: "Stage 1: Role & Skill Intake",
-                desc: "Trainees pick up to 3 target skills to master. Mentors declare their experience level and domain expertise.",
+                desc: "Trainees pick up to 3 target skills to master. Trainers declare their experience level and domain expertise.",
                 nextText: "Next: Smart Match Algorithm"
             },
             2: {
                 title: "Stage 2: Smart Match Algorithm",
-                desc: "Multi-tier scoring comparator ranks mentors using skill match count, active mentee load, and seniority.",
+                desc: "Multi-tier scoring comparator ranks trainers using skill match count, active trainee load, and seniority.",
                 nextText: "Next: Handshake Protocol"
             },
             3: {
                 title: "Stage 3: Handshake Protocol",
-                desc: "1-click requests enter pending state. Mentors accept or reject with automated notification alerts.",
+                desc: "1-click requests enter pending state. Trainers accept or reject with automated notification alerts.",
                 nextText: "Next: Direct Messaging"
             },
             4: {
@@ -2176,253 +2341,574 @@ if (!$hasAccess) {
         }
 
         // =========================================================================
-        // 2. DATABASE SCHEMA DATA & PURPOSE (Auto-scroll & Full Visibility)
+        // 2. DATABASE ERD (Abstract View -> Stretch 6-Row Window + 1:M Wires)
         // =========================================================================
+        const dbOverviewInfo = {
+            badge: "ERD OVERVIEW",
+            title: "6 Normalized Tables & 1:M Relationships",
+            desc: "Overview of core entities, skill mapping, mentorship states, saved trainers, and alerts.",
+            nextText: "Inspect: users"
+        };
+
+        // Ordered in 3x2 grid order (Row 1: users, user_skills, skills | Row 2: saved_trainers, mentorships, notifications)
         const dbTables = [
             {
                 name: "users",
-                badge: "PRIMARY USER ENTITY",
+                kind: "Core Entity",
+                accent: "blue",
+                badge: "PRIMARY ENTITY",
                 title: "users Table",
-                desc: "Core user entity holding authentication credentials, role segregation, onboarding completion status, and cryptographic security recovery hashes.",
-                points: [
-                    "Role-Based Access: Enforces distinct trainee, trainer, and admin permissions.",
-                    "Password Security: Bcrypt hashing with cost factor 10.",
-                    "Security Recovery: Case-insensitive hashed security answers."
-                ],
+                desc: "Stores all user accounts, login credentials, roles (trainee/trainer/admin), profile bio, and security recovery answers.",
                 columns: [
-                    { name: "user_id", type: "INT AUTO_INCREMENT", key: "PK" },
+                    { name: "user_id", type: "INT AI", key: "PK" },
                     { name: "name", type: "VARCHAR(100)", key: "" },
                     { name: "email", type: "VARCHAR(100)", key: "UQ" },
                     { name: "password_hash", type: "VARCHAR(255)", key: "" },
                     { name: "role", type: "ENUM('trainee','trainer')", key: "IDX" },
-                    { name: "exp_level", type: "ENUM('Beginner','Intermediate','Expert')", key: "" },
+                    { name: "exp_level", type: "ENUM", key: "" },
+                    { name: "profile_photo", type: "VARCHAR(255)", key: "" },
+                    { name: "bio", type: "TEXT", key: "" },
+                    { name: "is_admin", type: "TINYINT(1)", key: "IDX" },
+                    { name: "created_at", type: "TIMESTAMP", key: "" },
                     { name: "security_question", type: "VARCHAR(255)", key: "" },
-                    { name: "security_answer_hash", type: "VARCHAR(255)", key: "" }
-                ]
-            },
-            {
-                name: "skills",
-                badge: "MASTER TAXONOMY",
-                title: "skills Table",
-                desc: "Master taxonomy catalog containing standard software engineering, systems, and AI skills used across search, onboarding, and mentor profiles.",
-                points: [
-                    "Unique Consistency: Every skill name is unique to prevent duplicate tags.",
-                    "Indexed Search: Optimized for rapid LIKE and autocomplete queries."
-                ],
-                columns: [
-                    { name: "skill_id", type: "INT AUTO_INCREMENT", key: "PK" },
-                    { name: "skill_name", type: "VARCHAR(50)", key: "UQ" }
+                    { name: "security_answer_hash", type: "VARCHAR(255)", key: "" },
+                    { name: "onboarding_completed", type: "TINYINT(1)", key: "IDX" },
+                    { name: "last_login", type: "TIMESTAMP", key: "" }
                 ]
             },
             {
                 name: "user_skills",
-                badge: "MANY-TO-MANY BRIDGE",
+                kind: "M:N Bridge",
+                accent: "purple",
+                badge: "JUNCTION TABLE",
                 title: "user_skills Table",
-                desc: "Associative table linking users with their selected skills. Capped at 3 skills per trainee and fully cascade-protected.",
-                points: [
-                    "Composite Primary Key: (user_id, skill_id) prevents duplicate assignments.",
-                    "Cascade Integrity: Automatically unlinks upon user deletion."
-                ],
+                desc: "Links each user to their chosen skills using a composite key so no duplicate skills are saved.",
                 columns: [
-                    { name: "user_id", type: "INT", key: "PK, FK -> users" },
-                    { name: "skill_id", type: "INT", key: "PK, FK -> skills" }
+                    { name: "user_id", type: "INT", key: "PK/FK" },
+                    { name: "skill_id", type: "INT", key: "PK/FK" }
                 ]
             },
             {
-                name: "mentorships",
-                badge: "STATE MACHINE RELATION",
-                title: "mentorships Table",
-                desc: "Recursive relational table managing peer mentorship requests between trainees and trainers with atomic status handling.",
-                points: [
-                    "State Machine: Transitions between 'pending', 'accepted', and 'rejected'.",
-                    "Duplicate Guard: SQL constraints prevent redundant active requests.",
-                    "Cascade Safety: Deleting a mentor safely removes all active links."
-                ],
+                name: "skills",
+                kind: "Catalog",
+                accent: "green",
+                badge: "MASTER LIST",
+                title: "skills Table",
+                desc: "Central catalog of unique technology skills used in search filters, onboarding, and user profiles.",
                 columns: [
-                    { name: "request_id", type: "INT AUTO_INCREMENT", key: "PK" },
-                    { name: "trainer_id", type: "INT", key: "FK -> users.user_id" },
-                    { name: "trainee_id", type: "INT", key: "FK -> users.user_id" },
-                    { name: "status", type: "ENUM('pending','accepted','rejected')", key: "IDX" },
-                    { name: "created_at", type: "TIMESTAMP", key: "" }
+                    { name: "skill_id", type: "INT AI", key: "PK" },
+                    { name: "skill_name", type: "VARCHAR(50)", key: "UQ" }
                 ]
             },
             {
                 name: "saved_trainers",
-                badge: "FAVORITES BOOKMARKS",
+                kind: "Bookmarks",
+                accent: "amber",
+                badge: "SAVED MENTORS",
                 title: "saved_trainers Table",
-                desc: "Quick bookmarking bridge enabling trainees to save mentors for one-click reference from their dashboard or dedicated saved view.",
-                points: [
-                    "Unique Pair: (user_id, trainer_id) unique constraint prevents duplicate saves.",
-                    "Lightweight: Minimal footprint for instantaneous AJAX toggling."
-                ],
+                desc: "Tracks trainers bookmarked by trainees for quick access from the Saved Trainers page.",
                 columns: [
-                    { name: "save_id", type: "INT AUTO_INCREMENT", key: "PK" },
-                    { name: "user_id", type: "INT", key: "FK -> users.user_id" },
-                    { name: "trainer_id", type: "INT", key: "FK -> users.user_id" },
+                    { name: "save_id", type: "INT AI", key: "PK" },
+                    { name: "user_id", type: "INT", key: "FK" },
+                    { name: "trainer_id", type: "INT", key: "FK" },
                     { name: "saved_at", type: "TIMESTAMP", key: "" }
                 ]
             },
             {
-                name: "notifications",
-                badge: "MULTI-PURPOSE EVENT & CHAT STORE",
-                title: "notifications Table",
-                desc: "Dual-purpose event and messaging store holding both platform updates AND real-time direct chat messages with zero schema bloat.",
-                points: [
-                    "Zero Extra Tables: Direct messages reuse this table with type='message'.",
-                    "Read Receipts: Tracks unread counters instantly with compound indexes.",
-                    "Real-time Polling: Delivers async message bubbles to active chat threads."
-                ],
+                name: "mentorships",
+                kind: "Workflow",
+                accent: "blue",
+                badge: "REQUEST LIFECYCLE",
+                title: "mentorships Table",
+                desc: "Tracks mentorship requests between trainees and trainers through pending, accepted, and rejected states.",
                 columns: [
-                    { name: "notification_id", type: "BIGINT AUTO_INCREMENT", key: "PK" },
-                    { name: "recipient_user_id", type: "INT", key: "FK -> users.user_id" },
-                    { name: "sender_user_id", type: "INT", key: "FK -> users.user_id" },
+                    { name: "request_id", type: "INT AI", key: "PK" },
+                    { name: "trainer_id", type: "INT", key: "FK" },
+                    { name: "trainee_id", type: "INT", key: "FK" },
+                    { name: "status", type: "ENUM", key: "IDX" },
+                    { name: "created_at", type: "TIMESTAMP", key: "" }
+                ]
+            },
+            {
+                name: "notifications",
+                kind: "Alerts & Chat",
+                accent: "purple",
+                badge: "NOTIFICATIONS & CHAT",
+                title: "notifications Table",
+                desc: "Stores both mentorship status alerts and direct peer-to-peer messages inside a single table.",
+                columns: [
+                    { name: "notification_id", type: "BIGINT AI", key: "PK" },
+                    { name: "recipient_user_id", type: "INT", key: "FK" },
+                    { name: "sender_user_id", type: "INT", key: "FK" },
+                    { name: "request_id", type: "INT", key: "FK" },
                     { name: "notification_type", type: "VARCHAR(40)", key: "IDX" },
                     { name: "message", type: "TEXT", key: "" },
-                    { name: "is_read", type: "TINYINT(1) DEFAULT 0", key: "IDX" },
+                    { name: "is_read", type: "TINYINT(1)", key: "IDX" },
                     { name: "created_at", type: "TIMESTAMP", key: "IDX" }
                 ]
             }
         ];
 
-        function renderDbTable(idx) {
-            const table = dbTables[idx];
-            if (!table) return;
+        function buildErdNodes() {
+            const grid = document.getElementById('erd-grid');
+            if (!grid) return;
 
-            let html = `
-                <table class="schema-view-table">
-                    <thead>
-                        <tr>
-                            <th style="width:30%;">Column</th>
-                            <th style="width:38%;">Data Type</th>
-                            <th style="width:32%;">Constraint</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-            `;
+            let html = '';
+            dbTables.forEach((t, idx) => {
+                let attrsHtml = '';
+                t.columns.forEach(c => {
+                    let keyTag = `<span class="erd-key-col" aria-hidden="true"></span>`;
+                    if (c.key === 'PK') {
+                        keyTag = `<span class="erd-key-tag erd-key-pk">PK</span>`;
+                    } else if (c.key === 'PK/FK') {
+                        keyTag = `<span class="erd-key-tag erd-key-fk">PK/FK</span>`;
+                    } else if (c.key === 'FK') {
+                        keyTag = `<span class="erd-key-tag erd-key-fk">FK</span>`;
+                    } else if (c.key === 'UQ') {
+                        keyTag = `<span class="erd-key-tag erd-key-uq">UQ</span>`;
+                    } else if (c.key === 'IDX') {
+                        keyTag = `<span class="erd-key-tag erd-key-idx">IDX</span>`;
+                    }
 
-            table.columns.forEach(c => {
-                let badge = '-';
-                if (c.key.includes("PK")) {
-                    badge = `<span class="badge-pk">🔑 ${c.key}</span>`;
-                } else if (c.key.includes("FK")) {
-                    badge = `<span class="badge-fk">🔗 ${c.key}</span>`;
-                } else if (c.key.includes("UQ")) {
-                    badge = `<span class="badge-uq">UNIQUE</span>`;
-                } else if (c.key.includes("IDX")) {
-                    badge = `<span class="badge-uq" style="background:#f1f5f9; color:#475569; border-color:#cbd5e1;">INDEX</span>`;
-                }
+                    attrsHtml += `
+                        <div class="erd-attr-row">
+                            <span class="erd-attr-left">
+                                ${keyTag}
+                                <span class="erd-attr-name">${c.name}</span>
+                            </span>
+                            <span class="erd-attr-type">${c.type}</span>
+                        </div>
+                    `;
+                });
+
+                const hasExtraCols = t.columns.length > 6;
+                const extraHint = hasExtraCols
+                    ? `<div class="erd-table-scroll-hint visible">Showing 6 of ${t.columns.length} columns &bull; Scroll for more</div>`
+                    : `<div class="erd-table-scroll-hint"></div>`;
 
                 html += `
-                    <tr>
-                        <td><strong>${c.name}</strong></td>
-                        <td class="col-type">${c.type}</td>
-                        <td>${badge}</td>
-                    </tr>
+                    <div class="erd-table" id="erd-node-${idx}" data-accent="${t.accent}" onclick="handleErdNodeClick(${idx})" role="button" tabindex="0" aria-label="Inspect ${t.name} table">
+                        <div class="erd-table-header">
+                            <span class="erd-table-title-wrap">
+                                <span class="erd-table-icon">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                                        <rect x="3" y="3" width="18" height="18" rx="2"></rect>
+                                        <line x1="3" y1="9" x2="21" y2="9"></line>
+                                        <line x1="9" y1="21" x2="9" y2="9"></line>
+                                    </svg>
+                                </span>
+                                <span class="erd-table-name">${t.name}</span>
+                            </span>
+                            <span class="erd-table-kind">${t.kind}</span>
+                        </div>
+                        <div class="erd-table-attrs" id="erd-attrs-${idx}">
+                            ${attrsHtml}
+                        </div>
+                        ${extraHint}
+                    </div>
                 `;
             });
 
-            html += `</tbody></table>`;
-            
-            const contentEl = document.getElementById('db-table-content');
-            contentEl.innerHTML = html;
-            contentEl.scrollTop = 0; // Auto-scroll content to top
+            grid.innerHTML = html;
+        }
 
-            document.getElementById('db-purpose-badge').textContent = table.badge;
-            document.getElementById('db-purpose-title').textContent = table.title;
-            document.getElementById('db-purpose-desc').textContent = table.desc;
+        function getBoxRectRelativeToStage(el, stageRect) {
+            const r = el.getBoundingClientRect();
+            return {
+                left: r.left - stageRect.left,
+                top: r.top - stageRect.top,
+                right: r.right - stageRect.left,
+                bottom: r.bottom - stageRect.top,
+                width: r.width,
+                height: r.height
+            };
+        }
 
-            let pointsHtml = '';
-            table.points.forEach(p => {
-                pointsHtml += `<li><span class="point-icon">✓</span> <span>${p}</span></li>`;
-            });
-            document.getElementById('db-purpose-points').innerHTML = pointsHtml;
+        function drawErdWires() {
+            const stage = document.getElementById('erd-stage');
+            const svg = document.getElementById('erd-wires-svg');
+            if (!stage || !svg) return;
 
-            const nextIdx = (idx + 1) % dbTables.length;
-            const nextName = dbTables[nextIdx].name;
-            document.getElementById('db-btn-text').textContent = (idx < 5) ? `Next Table (${nextName})` : "Next Slide: Project Structure";
+            const stageRect = stage.getBoundingClientRect();
+            if (stageRect.width <= 0 || stageRect.height <= 0) return;
 
-            // Update tab buttons and auto-scroll the active tab into view
-            document.querySelectorAll('.db-tab-btn').forEach((b, i) => {
-                const isActive = (i === idx);
-                b.classList.toggle('active', isActive);
-                if (isActive) {
-                    b.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+            const nodes = [];
+            for (let i = 0; i < 6; i++) {
+                const el = document.getElementById('erd-node-' + i);
+                if (!el) return;
+                nodes.push(getBoxRectRelativeToStage(el, stageRect));
+            }
+
+            // Indices: 0=users, 1=user_skills, 2=skills, 3=saved_trainers, 4=mentorships, 5=notifications
+            const row1MaxBottom = Math.max(nodes[0].bottom, nodes[1].bottom, nodes[2].bottom);
+            const gapHeight = Math.max(40, nodes[4].top - row1MaxBottom);
+            const corridorMidY = row1MaxBottom + (gapHeight * 0.34);
+            const headerAnchor = 25;
+
+            const paths = [
+                // 1. users (1) -> user_skills (M): horizontal stepped
+                {
+                    from: 0,
+                    to: 1,
+                    d: (() => {
+                        const x1 = nodes[0].right;
+                        const y1 = nodes[0].top + headerAnchor;
+                        const x2 = nodes[1].left;
+                        const y2 = nodes[1].top + headerAnchor;
+                        const mx = x1 + (x2 - x1) * 0.5;
+                        return `M ${x1} ${y1} L ${mx} ${y1} L ${mx} ${y2} L ${x2} ${y2}`;
+                    })(),
+                    dot1: [nodes[0].right, nodes[0].top + headerAnchor],
+                    dot2: [nodes[1].left, nodes[1].top + headerAnchor],
+                    c1: [nodes[0].right + 16, nodes[0].top + headerAnchor, '1'],
+                    c2: [nodes[1].left - 16, nodes[1].top + headerAnchor, 'M']
+                },
+                // 2. skills (1) -> user_skills (M): horizontal right-to-left
+                {
+                    from: 2,
+                    to: 1,
+                    d: (() => {
+                        const x1 = nodes[2].left;
+                        const y1 = nodes[2].top + headerAnchor;
+                        const x2 = nodes[1].right;
+                        const y2 = nodes[1].top + headerAnchor;
+                        const mx = x2 + (x1 - x2) * 0.5;
+                        return `M ${x1} ${y1} L ${mx} ${y1} L ${mx} ${y2} L ${x2} ${y2}`;
+                    })(),
+                    dot1: [nodes[2].left, nodes[2].top + headerAnchor],
+                    dot2: [nodes[1].right, nodes[1].top + headerAnchor],
+                    c1: [nodes[2].left - 16, nodes[2].top + headerAnchor, '1'],
+                    c2: [nodes[1].right + 16, nodes[1].top + headerAnchor, 'M']
+                },
+                // 3. users (1) -> saved_trainers (M): straight vertical drop
+                {
+                    from: 0,
+                    to: 3,
+                    d: (() => {
+                        const x = nodes[0].left + nodes[0].width * 0.36;
+                        const y1 = nodes[0].bottom;
+                        const y2 = nodes[3].top;
+                        return `M ${x} ${y1} L ${x} ${y2}`;
+                    })(),
+                    dot1: [nodes[0].left + nodes[0].width * 0.36, nodes[0].bottom],
+                    dot2: [nodes[0].left + nodes[0].width * 0.36, nodes[3].top],
+                    c1: [nodes[0].left + nodes[0].width * 0.36, nodes[0].bottom + 18, '1'],
+                    c2: [nodes[0].left + nodes[0].width * 0.36, nodes[3].top - 18, 'M']
+                },
+                // 4. users (1) -> mentorships (M): stepped elbow into left edge
+                {
+                    from: 0,
+                    to: 4,
+                    d: (() => {
+                        const x1 = nodes[0].left + nodes[0].width * 0.70;
+                        const y1 = nodes[0].bottom;
+                        const x2 = nodes[4].left;
+                        const y2 = nodes[4].top + headerAnchor;
+                        const turnX = nodes[4].left - 28;
+                        const dropY = row1MaxBottom + (gapHeight * 0.66);
+                        return `M ${x1} ${y1} L ${x1} ${dropY} L ${turnX} ${dropY} L ${turnX} ${y2} L ${x2} ${y2}`;
+                    })(),
+                    dot1: [nodes[0].left + nodes[0].width * 0.70, nodes[0].bottom],
+                    dot2: [nodes[4].left, nodes[4].top + headerAnchor],
+                    c1: [nodes[0].left + nodes[0].width * 0.70, nodes[0].bottom + 18, '1'],
+                    c2: [nodes[4].left - 14, nodes[4].top + headerAnchor, 'M']
+                },
+                // 5. mentorships (1) -> notifications (M): horizontal stepped
+                {
+                    from: 4,
+                    to: 5,
+                    d: (() => {
+                        const x1 = nodes[4].right;
+                        const y1 = nodes[4].top + headerAnchor;
+                        const x2 = nodes[5].left;
+                        const y2 = nodes[5].top + headerAnchor;
+                        const mx = x1 + (x2 - x1) * 0.5;
+                        return `M ${x1} ${y1} L ${mx} ${y1} L ${mx} ${y2} L ${x2} ${y2}`;
+                    })(),
+                    dot1: [nodes[4].right, nodes[4].top + headerAnchor],
+                    dot2: [nodes[5].left, nodes[5].top + headerAnchor],
+                    c1: [nodes[4].right + 16, nodes[4].top + headerAnchor, '1'],
+                    c2: [nodes[5].left - 16, nodes[5].top + headerAnchor, 'M']
+                },
+                // 6. users (1) -> notifications (M): corridor route to top of notifications
+                {
+                    from: 0,
+                    to: 5,
+                    d: (() => {
+                        const x1 = nodes[0].left + nodes[0].width * 0.88;
+                        const y1 = nodes[0].bottom;
+                        const x2 = nodes[5].left + nodes[5].width * 0.34;
+                        const y2 = nodes[5].top;
+                        return `M ${x1} ${y1} L ${x1} ${corridorMidY} L ${x2} ${corridorMidY} L ${x2} ${y2}`;
+                    })(),
+                    dot1: [nodes[0].left + nodes[0].width * 0.88, nodes[0].bottom],
+                    dot2: [nodes[5].left + nodes[5].width * 0.34, nodes[5].top],
+                    c1: [nodes[0].left + nodes[0].width * 0.88 + 22, corridorMidY, '1'],
+                    c2: [nodes[5].left + nodes[5].width * 0.34, nodes[5].top - 18, 'M']
                 }
+            ];
+
+            let svgContent = '';
+            const hasSelection = (currentDbTable >= 0);
+
+            paths.forEach(p => {
+                const isActive = hasSelection && (p.from === currentDbTable || p.to === currentDbTable);
+                const stateCls = hasSelection ? (isActive ? 'active' : 'dimmed') : '';
+                svgContent += `<path class="erd-wire-path ${stateCls}" d="${p.d}"></path>`;
+                svgContent += `<circle class="erd-wire-dot ${stateCls}" cx="${p.dot1[0]}" cy="${p.dot1[1]}" r="${isActive ? 4 : 3}"></circle>`;
+                svgContent += `<circle class="erd-wire-dot ${stateCls}" cx="${p.dot2[0]}" cy="${p.dot2[1]}" r="${isActive ? 4 : 3}"></circle>`;
+
+                // Cardinality Badges: 1 and M
+                [p.c1, p.c2].forEach(([cx, cy, label]) => {
+                    svgContent += `<rect class="erd-card-bg ${stateCls}" x="${cx - 9}" y="${cy - 8}" width="18" height="16" rx="4"></rect>`;
+                    svgContent += `<text class="erd-card-txt ${stateCls}" x="${cx}" y="${cy}">${label}</text>`;
+                });
             });
+
+            svg.setAttribute('viewBox', `0 0 ${stageRect.width} ${stageRect.height}`);
+            svg.innerHTML = svgContent;
+        }
+
+        let erdWireRaf = null;
+        function animateErdWires(durationMs = 380) {
+            if (erdWireRaf) cancelAnimationFrame(erdWireRaf);
+            const start = performance.now();
+            function tick(now) {
+                drawErdWires();
+                if (now - start < durationMs) {
+                    erdWireRaf = requestAnimationFrame(tick);
+                } else {
+                    erdWireRaf = null;
+                }
+            }
+            erdWireRaf = requestAnimationFrame(tick);
+        }
+
+        function renderErdState(idx) {
+            const hasSelection = (idx >= 0 && idx < dbTables.length);
+
+            for (let i = 0; i < dbTables.length; i++) {
+                const node = document.getElementById('erd-node-' + i);
+                if (!node) continue;
+                node.classList.toggle('highlighted', hasSelection && i === idx);
+                node.classList.toggle('dimmed', hasSelection && i !== idx);
+                const attrsEl = document.getElementById('erd-attrs-' + i);
+                if (attrsEl) attrsEl.scrollTop = 0;
+            }
+
+            if (!hasSelection) {
+                document.getElementById('erd-purpose-badge').textContent = dbOverviewInfo.badge;
+                document.getElementById('erd-purpose-title').textContent = dbOverviewInfo.title;
+                document.getElementById('erd-purpose-desc').textContent = dbOverviewInfo.desc;
+                document.getElementById('db-btn-text').textContent = dbOverviewInfo.nextText;
+            } else {
+                const table = dbTables[idx];
+                document.getElementById('erd-purpose-badge').textContent = table.badge;
+                document.getElementById('erd-purpose-title').textContent = table.title;
+                document.getElementById('erd-purpose-desc').textContent = table.desc;
+                document.getElementById('db-btn-text').textContent =
+                    (idx < dbTables.length - 1) ? `Next: ${dbTables[idx + 1].name}` : "Next Slide: Project Structure";
+            }
+
+            animateErdWires(400);
         }
 
         function setDbTable(idx) {
             currentDbTable = idx;
-            renderDbTable(idx);
+            renderErdState(idx);
+        }
+
+        function handleErdNodeClick(idx) {
+            if (currentDbTable === idx) {
+                setDbTable(-1);
+            } else {
+                setDbTable(idx);
+            }
         }
 
         function nextDbTable() {
             nextAction();
         }
 
-        // Initialize table 0 on load
-        renderDbTable(0);
+        // Build ERD cards and initialize in Abstract Overview (-1)
+        buildErdNodes();
+        renderErdState(-1);
+        window.addEventListener('resize', drawErdWires);
+        if (typeof ResizeObserver !== 'undefined') {
+            const erdGridEl = document.getElementById('erd-grid');
+            if (erdGridEl) {
+                new ResizeObserver(() => drawErdWires()).observe(erdGridEl);
+            }
+        }
 
         // =========================================================================
-        // 3. PROJECT DIRECTORY (Dynamic Collapse & Expand on Enter / Navigation)
+        // 3. PROJECT DIRECTORY (All Code Folders & Files, Simple Explanations)
         // =========================================================================
         const dirFolders = [
             {
-                badge: "ATOMIC CONTROLLER MODULE",
-                title: "actions/ Directory",
-                desc: "Contains all state-changing backend processors. Every POST request is routed here for strict CSRF verification, input sanitization, rate limiting, and atomic database execution.",
+                name: "actions/",
+                subtitle: "Backend Actions (8)",
+                badge: "BACKEND ACTIONS",
+                title: "actions/ Folder",
+                desc: "Handles all form submissions and user requests safely on the server.",
+                files: [
+                    "auth_process.php",
+                    "mentorship_process.php",
+                    "message_process.php",
+                    "onboarding_process.php",
+                    "profile_update.php",
+                    "saved_trainer_process.php",
+                    "security_update.php",
+                    "skill_process.php"
+                ],
                 points: [
-                    "auth_process.php: Registration, Bcrypt password hashing, sign-in rate-limiting.",
-                    "mentorship_process.php: Manages state machine for connection requests and unlinking.",
-                    "message_process.php: Real-time messaging delivery between connected peers.",
-                    "profile_update.php: Photo upload MIME validation and bio updates."
+                    "Login, signup & password security updates.",
+                    "Sending, accepting, or rejecting mentorship requests.",
+                    "Saving trainer bookmarks, skills, and profile updates."
                 ]
             },
             {
-                badge: "MIDDLEWARE & SECURITY ENGINE",
-                title: "includes/ Directory",
-                desc: "The backbone of platform security and database connectivity. Houses core session guards, rate-limiting handlers, and reusable component partials.",
+                name: "includes/",
+                subtitle: "Shared & Partials (11)",
+                badge: "SHARED CORE & PARTIALS",
+                title: "includes/ Folder",
+                desc: "Reusable PHP files shared across every page for login checks, database setup, and layout.",
+                files: [
+                    "auth.php",
+                    "db_connect.php",
+                    "footer.php",
+                    "header.php",
+                    "helpers.php",
+                    "session.php",
+                    "partials/connection_card.php",
+                    "partials/onboarding_modal.php",
+                    "partials/recovery_aside.php",
+                    "partials/sidebar.php",
+                    "partials/top_nav.php"
+                ],
                 points: [
-                    "auth.php: Role-based access control (RBAC) and directory path normalization.",
-                    "session.php: Hardened cookie headers (HttpOnly, SameSite=Lax), CSRF token generation.",
-                    "db_connect.php: Singleton PDO database instance with ERRMODE_EXCEPTION.",
-                    "partials/sidebar.php: Unified trainee and trainer sidebar navigation with active path matching."
+                    "Connects to MySQL and protects private pages.",
+                    "Keeps user sessions and security checks consistent.",
+                    "Provides common header, footer, sidebar, and cards."
                 ]
             },
             {
-                badge: "ADMINISTRATIVE CONTROL PLANE",
-                title: "admin/ Directory",
-                desc: "Isolated administrative control room strictly guarded behind requireAdmin() checks. Enables platform moderation and platform observability.",
+                name: "admin/",
+                subtitle: "Admin Panel (7)",
+                badge: "ADMIN PANEL",
+                title: "admin/ Folder",
+                desc: "Dedicated pages for platform administrators to view stats and manage users or skills.",
+                files: [
+                    "admin_layout.php",
+                    "dashboard.php",
+                    "demonstation.php",
+                    "infoAuth.php",
+                    "manage_skills.php",
+                    "manage_users.php",
+                    "view_user.php"
+                ],
                 points: [
-                    "dashboard.php: Real-time user metrics, mentor ratios, and 7-day registration analytics.",
-                    "manage_users.php: User deletion with complete multi-table cascade cleanup.",
-                    "manage_skills.php: Master skill taxonomy management and catalog edits.",
-                    "infoAuth.php: Stealth terminal gateway protecting system demonstration."
+                    "Overview dashboard for user and mentorship stats.",
+                    "Manage users, view user profiles, and delete accounts.",
+                    "Add, edit, or remove skills plus system demo access."
                 ]
             },
             {
-                badge: "DESIGN TOKENS & CLIENT SCRIPTS",
-                title: "assets/ Directory",
-                desc: "Houses the zero-framework CSS design tokens, responsive breakpoints, and modular vanilla ES6 scripts.",
+                name: "assets/",
+                subtitle: "CSS & JS Code (6)",
+                badge: "STYLES & SCRIPTS",
+                title: "assets/ Folder",
+                desc: "All custom stylesheets and JavaScript files powering the UI and interactions.",
+                files: [
+                    "css/admin.css",
+                    "css/recovery.css",
+                    "css/style.css",
+                    "js/admin.js",
+                    "js/main.js",
+                    "js/nav.js"
+                ],
                 points: [
-                    "css/style.css: 18,000+ lines of custom CSS variables, themes, and layouts.",
-                    "css/admin.css: Dedicated administration portal design styling.",
-                    "js/nav.js: Dropdowns, theme switcher, and async notification handlers.",
-                    "images/skillconnect-logo.svg: Official scalable vector project branding."
+                    "Custom light/dark styling with zero external frameworks.",
+                    "Interactive modals, navigation menus, and live search.",
+                    "Admin panel scripts and client-side form checks."
                 ]
             },
             {
-                badge: "PRESENTATION VIEWS & DASHBOARD",
-                title: "Root Application Views",
-                desc: "User-facing page entry points serving trainees, trainers, and public visitors.",
+                name: "Root Views",
+                subtitle: "App Pages (16)",
+                badge: "APPLICATION PAGES",
+                title: "Root PHP Pages",
+                desc: "Main website pages that learners and trainers visit directly in the browser.",
+                files: [
+                    "index.php",
+                    "login.php",
+                    "logout.php",
+                    "dashboard.php",
+                    "profile.php",
+                    "edit_profile.php",
+                    "search.php",
+                    "mentorships.php",
+                    "saved_trainers.php",
+                    "messages.php",
+                    "notifications_action.php",
+                    "forgot_password.php",
+                    "verify_recovery.php",
+                    "reset_password.php",
+                    "documentation.php",
+                    "stay_tuned.php"
+                ],
                 points: [
-                    "index.php: Public landing page with secret demonstration heart trigger.",
-                    "dashboard.php: Core application dashboard with smart mentor recommendation engine.",
-                    "search.php: Multi-filter mentor search with batched skill preloading.",
-                    "messages.php: Direct messaging interface with real-time stream."
+                    "Public home, login/signup, and password recovery pages.",
+                    "User dashboard, trainer search, and profile pages.",
+                    "Mentorship tracking, saved trainers, and 1-on-1 chat."
                 ]
             }
         ];
+
+        function getCodeBadgeIcon(fileName) {
+            if (fileName.endsWith('.css')) {
+                return `<span class="vsc-icon"><svg width="16" height="16" viewBox="0 0 256 256"><rect width="256" height="256" rx="40" fill="#2563eb"/><text x="128" y="160" font-family="sans-serif" font-weight="900" font-size="90" fill="#fff" text-anchor="middle">CSS</text></svg></span>`;
+            }
+            if (fileName.endsWith('.js')) {
+                return `<span class="vsc-icon"><svg width="16" height="16" viewBox="0 0 256 256"><rect width="256" height="256" rx="40" fill="#eab308"/><text x="128" y="160" font-family="sans-serif" font-weight="900" font-size="100" fill="#000" text-anchor="middle">JS</text></svg></span>`;
+            }
+            return `<span class="vsc-icon"><svg width="16" height="16" viewBox="0 0 256 256"><rect width="256" height="256" rx="40" fill="#777bb4"/><text x="128" y="160" font-family="sans-serif" font-weight="900" font-size="90" fill="#fff" text-anchor="middle">PHP</text></svg></span>`;
+        }
+
+        function buildDirTree() {
+            const container = document.getElementById('dir-window-body');
+            if (!container) return;
+
+            let html = '';
+            dirFolders.forEach((folder, idx) => {
+                let filesHtml = '';
+                folder.files.forEach(file => {
+                    filesHtml += `
+                        <div class="tree-file-item">
+                            ${getCodeBadgeIcon(file)}
+                            <span>${file}</span>
+                        </div>
+                    `;
+                });
+
+                html += `
+                    <div class="tree-folder-group">
+                        <div class="tree-folder-row ${idx === 0 ? 'active-folder' : ''}" id="dir-row-${idx}" onclick="setDirFolder(${idx})">
+                            <div class="tree-folder-left">
+                                <span id="folder-icon-${idx}" style="color:#d97706; font-size:1.05rem;">${idx === 0 ? '📂' : '📁'}</span>
+                                <span>${folder.name}</span>
+                            </div>
+                            <span style="font-size:0.74rem; color:${idx === 0 ? 'var(--primary)' : 'var(--text-muted)'}; font-weight:700;" id="dir-sub-${idx}">${folder.subtitle}</span>
+                        </div>
+                        <div class="tree-file-list" id="files-list-${idx}" style="display:${idx === 0 ? 'flex' : 'none'};">
+                            ${filesHtml}
+                        </div>
+                    </div>
+                `;
+            });
+
+            container.innerHTML = html;
+        }
 
         function renderDirFolder(idx) {
             const data = dirFolders[idx];
@@ -2438,17 +2924,18 @@ if (!$hasAccess) {
             });
             document.getElementById('dir-purpose-points').innerHTML = pointsHtml;
 
-            // Collapse all folders except the active one (User Rule: collapse current & open next)
-            for (let i = 0; i <= 4; i++) {
+            for (let i = 0; i < dirFolders.length; i++) {
                 const row = document.getElementById('dir-row-' + i);
                 const fileList = document.getElementById('files-list-' + i);
                 const icon = document.getElementById('folder-icon-' + i);
-                
+                const sub = document.getElementById('dir-sub-' + i);
+
                 const isCurrent = (i === idx);
                 if (row) row.classList.toggle('active-folder', isCurrent);
                 if (fileList) fileList.style.display = isCurrent ? 'flex' : 'none';
                 if (icon) icon.textContent = isCurrent ? '📂' : '📁';
-                
+                if (sub) sub.style.color = isCurrent ? 'var(--primary)' : 'var(--text-muted)';
+
                 if (isCurrent && row) {
                     row.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
                 }
@@ -2467,6 +2954,7 @@ if (!$hasAccess) {
             nextAction();
         }
 
+        buildDirTree();
         renderDirFolder(0);
 
         // =========================================================================

@@ -72,7 +72,7 @@ try {
         $maxDayVal = max($maxDayVal, $d['mentees'], $d['mentors']);
     }
 
-    // 5. Top Mentors (Admin excluded)
+    // 5. Top Trainers (Admin excluded)
     $topMentors = $pdo->query("
         SELECT u.user_id, u.name, u.email, u.profile_photo, u.exp_level,
                COUNT(m.request_id) AS total_requests,
@@ -131,7 +131,7 @@ ob_start();
 <div class="dashboard-hero-banner">
     <div class="hero-text-wrap">
         <h1>Welcome, Admin 👋</h1>
-        <p>Monitor platform performance, manage mentors and mentees, and track real-time mentorship activity.</p>
+        <p>Monitor platform performance, manage trainers and trainees, and track real-time mentorship activity.</p>
     </div>
     <div class="hero-badge-wrap">
         <span class="hero-system-pill">
@@ -168,7 +168,7 @@ ob_start();
         </div>
         <div class="stat-info">
             <h3 class="stat-value"><?= number_format($trainees) ?></h3>
-            <p class="stat-label">Mentees</p>
+            <p class="stat-label">Trainees</p>
         </div>
         <svg class="stat-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"></polyline></svg>
     </div>
@@ -181,7 +181,7 @@ ob_start();
         </div>
         <div class="stat-info">
             <h3 class="stat-value"><?= number_format($trainers) ?></h3>
-            <p class="stat-label">Mentors</p>
+            <p class="stat-label">Trainers</p>
         </div>
         <svg class="stat-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"></polyline></svg>
     </div>
@@ -289,8 +289,8 @@ ob_start();
                 <p class="card-subtitle">Weekly breakdown by user role</p>
             </div>
             <div class="bar-legend">
-                <span class="bar-legend-item"><span class="bar-dot bg-green"></span> Mentees</span>
-                <span class="bar-legend-item"><span class="bar-dot bg-purple"></span> Mentors</span>
+                <span class="bar-legend-item"><span class="bar-dot bg-green"></span> Trainees</span>
+                <span class="bar-legend-item"><span class="bar-dot bg-purple"></span> Trainers</span>
             </div>
         </div>
 
@@ -302,17 +302,17 @@ ob_start();
                 ?>
                     <div class="day-bar-group">
                         <div class="bars-pair">
-                            <!-- Mentee Bar -->
+                            <!-- Trainee Bar -->
                             <div class="bar-col bar-mentee" style="height: <?= $menteeHeight ?>%;"
-                                title="<?= $day['mentees'] ?> Mentees on <?= $day['date_label'] ?>"
+                                title="<?= $day['mentees'] ?> Trainees on <?= $day['date_label'] ?>"
                                 data-count="<?= $day['mentees'] ?>">
                                 <?php if ($day['mentees'] > 0): ?>
                                     <span class="bar-val"><?= $day['mentees'] ?></span>
                                 <?php endif; ?>
                             </div>
-                            <!-- Mentor Bar -->
+                            <!-- Trainer Bar -->
                             <div class="bar-col bar-mentor" style="height: <?= $mentorHeight ?>%;"
-                                title="<?= $day['mentors'] ?> Mentors on <?= $day['date_label'] ?>"
+                                title="<?= $day['mentors'] ?> Trainers on <?= $day['date_label'] ?>"
                                 data-count="<?= $day['mentors'] ?>">
                                 <?php if ($day['mentors'] > 0): ?>
                                     <span class="bar-val"><?= $day['mentors'] ?></span>
@@ -382,20 +382,20 @@ ob_start();
     </div>
 </div>
 
-<!-- TWO SIDE-BY-SIDE STATUS BARS (Top Mentors & Most Demanded Skills) -->
+<!-- TWO SIDE-BY-SIDE STATUS BARS (Top Trainers & Most Demanded Skills) -->
 <div class="status-bars-row">
-    <!-- Top Mentors -->
+    <!-- Top Trainers -->
     <div class="admin-card">
         <div class="card-header-flex">
             <div>
-                <h3 class="card-title">Top Mentors</h3>
+                <h3 class="card-title">Top Trainers</h3>
                 <p class="card-subtitle">Highest engagement on the platform</p>
             </div>
             <a href="manage_users.php?role=trainer" class="card-tag-link">View all &rarr;</a>
         </div>
         <div class="top-mentors-list">
             <?php if (empty($topMentors)): ?>
-                <p class="text-muted text-sm py-4">No mentor activity recorded yet.</p>
+                <p class="text-muted text-sm py-4">No trainer activity recorded yet.</p>
             <?php else: ?>
                 <?php $rank = 1;
                 foreach ($topMentors as $mentor): ?>
@@ -426,7 +426,7 @@ ob_start();
         <div class="card-header-flex">
             <div>
                 <h3 class="card-title">Most Demanded Skills</h3>
-                <p class="card-subtitle">Platform-wide mentor & mentee demand</p>
+                <p class="card-subtitle">Platform-wide trainer & trainee demand</p>
             </div>
             <a href="manage_skills.php" class="card-tag-link">View all &rarr;</a>
         </div>
@@ -441,8 +441,8 @@ ob_start();
                         <div class="skill-info-header">
                             <span class="demanded-skill-name"><?= htmlspecialchars($skill['skill_name'], ENT_QUOTES, 'UTF-8') ?></span>
                             <span class="demanded-skill-counts">
-                                <span class="badge-subtle"><?= $skill['mentee_count'] ?> Mentees</span>
-                                <span class="badge-subtle"><?= $skill['mentor_count'] ?> Mentors</span>
+                                <span class="badge-subtle"><?= $skill['mentee_count'] ?> Trainees</span>
+                                <span class="badge-subtle"><?= $skill['mentor_count'] ?> Trainers</span>
                                 <strong class="demanded-total"><?= $skill['total_count'] ?> Total</strong>
                             </span>
                         </div>
@@ -497,7 +497,7 @@ ob_start();
                             <td class="text-muted"><?= htmlspecialchars($user['email'], ENT_QUOTES, 'UTF-8') ?></td>
                             <td>
                                 <span class="badge badge-<?= $user['role'] === 'trainer' ? 'purple' : 'green' ?>">
-                                    <?= $user['role'] === 'trainer' ? 'Mentor' : 'Mentee' ?>
+                                    <?= $user['role'] === 'trainer' ? 'Trainer' : 'Trainee' ?>
                                 </span>
                             </td>
                             <td class="text-muted"><?= date('M d, Y', strtotime($user['created_at'])) ?></td>

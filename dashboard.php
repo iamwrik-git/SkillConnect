@@ -63,14 +63,14 @@ $preview_mentor_banner = false;
 if (isset($_GET['preview_hero'])) {
     if ($_GET['preview_hero'] === 'signup') {
         $hero_mode = 'signup';
-    } elseif ($_GET['preview_hero'] === 'mentor') {
+    } elseif ($_GET['preview_hero'] === 'trainer') {
         $hero_mode = null;
         $preview_mentor_banner = true;
     } else {
         $hero_mode = 'welcome_back';
     }
 }
-if (isset($_GET['preview_banner']) && $_GET['preview_banner'] === 'mentor') {
+if (isset($_GET['preview_banner']) && $_GET['preview_banner'] === 'trainer') {
     $hero_mode = null;
     $preview_mentor_banner = true;
 }
@@ -157,7 +157,7 @@ try {
         $trainee_skill_names = array_column($skills, 'skill_name');
         $lower_trainee_skills = array_map('strtolower', $trainee_skill_names);
 
-        // Fetch candidate trainers (excluding self and mentors already accepted)
+        // Fetch candidate trainers (excluding self and trainers already accepted)
         $top_mentor_query = "
             SELECT u.user_id, u.name, u.profile_photo, u.exp_level,
                    (SELECT COUNT(*) FROM mentorships WHERE trainer_id = u.user_id AND status = 'accepted') AS mentee_count,
@@ -195,10 +195,10 @@ try {
         unset($c);
 
         // Sort candidates:
-        // 1. Mentors with matching skills first
-        // 2. Mentors with higher matching skills count
-        // 3. Mentors with higher accepted mentee count
-        // 4. Mentors with higher experience level
+        // 1. Trainers with matching skills first
+        // 2. Trainers with higher matching skills count
+        // 3. Trainers with higher accepted trainee count
+        // 4. Trainers with higher experience level
         // 5. Recent user ID
         usort($all_candidate_mentors, function ($a, $b) {
             if ($b['has_match'] !== $a['has_match']) {
@@ -219,7 +219,7 @@ try {
             return $b['user_id'] <=> $a['user_id'];
         });
 
-        // Limit to top 5 mentors (matching the 5-card row layout)
+        // Limit to top 5 trainers (matching the 5-card row layout)
         $suggested_mentors = array_slice($all_candidate_mentors, 0, 5);
     }
     // -----------------------------------------------------------------
@@ -291,9 +291,9 @@ require_once __DIR__ . '/includes/header.php';
                         <h1 class="hero-title">Welcome, <?= htmlspecialchars($first_name, ENT_QUOTES, 'UTF-8') ?>!</h1>
                         <p class="hero-subtitle">
                             <?php if ($role === 'trainee'): ?>
-                                We're excited to have you here! Explore expert mentors, add your skills, and accelerate your growth.
+                                We're excited to have you here! Explore expert trainers, add your skills, and accelerate your growth.
                             <?php else: ?>
-                                Welcome to our mentor community! Share your expertise, guide eager mentees, and shape the next generation.
+                                Welcome to our trainer community! Share your expertise, guide eager trainees, and shape the next generation.
                             <?php endif; ?>
                         </p>
                     <?php else: ?>
@@ -342,13 +342,13 @@ require_once __DIR__ . '/includes/header.php';
                 </div>
             </div>
         <?php elseif (($role === 'trainee' && empty($accepted_mentorships)) || !empty($preview_mentor_banner)): ?>
-            <!-- 1B. PROMO BANNER (Shown for trainees without mentors once welcome hero banner is gone) -->
+            <!-- 1B. PROMO BANNER (Shown for trainees without trainers once welcome hero banner is gone) -->
             <div class="dashboard-hero dashboard-mentor-banner">
                 <div class="hero-content">
                     <h1 class="hero-title" style="color: #ffffff !important; text-shadow: 0 1px 3px rgba(0,0,0,0.35);">Learn. Connect. Grow Together.</h1>
                     <p class="hero-subtitle" style="color: rgba(255, 255, 255, 0.95) !important; text-shadow: 0 1px 2px rgba(0,0,0,0.25);">Connect with skilled people, get mentorship, share knowledge and grow your skills.</p>
                     <div class="hero-actions">
-                        <a href="search.php" class="btn btn-banner-action">Find a Mentor</a>
+                        <a href="search.php" class="btn btn-banner-action">Find a Trainer</a>
                     </div>
                 </div>
             </div>
@@ -380,7 +380,7 @@ require_once __DIR__ . '/includes/header.php';
                 <div class="stat-details">
                     <!-- Maintain true total count -->
                     <div class="stat-value"><?= count($accepted_mentorships) ?></div>
-                    <div class="stat-label"><?= $role === 'trainer' ? 'My Mentees' : 'My Mentors' ?></div>
+                    <div class="stat-label"><?= $role === 'trainer' ? 'My Trainees' : 'My Trainers' ?></div>
                 </div>
             </div>
 
@@ -398,7 +398,7 @@ require_once __DIR__ . '/includes/header.php';
                 </div>
             </div>
 
-            <!-- Trainees ONLY get the Saved Mentors stat card. -->
+            <!-- Trainees ONLY get the Saved Trainers stat card. -->
             <?php if ($role === 'trainee'): ?>
                 <a href="saved_trainers.php" class="stat-card stat-card-link" style="text-decoration: none; color: inherit; display: flex; transition: transform 0.2s ease, box-shadow 0.2s ease;">
                     <div class="stat-icon icon-purple">
@@ -408,7 +408,7 @@ require_once __DIR__ . '/includes/header.php';
                     </div>
                     <div class="stat-details">
                         <div class="stat-value"><?= (int)$saved_trainers_count ?></div>
-                        <div class="stat-label">Saved Mentors</div>
+                        <div class="stat-label">Saved Trainers</div>
                     </div>
                     <div style="margin-left: auto; color: #94a3b8; font-size: 1.25rem;">›</div>
                 </a>
@@ -429,8 +429,8 @@ require_once __DIR__ . '/includes/header.php';
                             </svg>
                         </div>
                         <div class="action-text">
-                            <h3>Find Mentors</h3>
-                            <p>Search by skill and connect with mentors.</p>
+                            <h3>Find Trainers</h3>
+                            <p>Search by skill and connect with trainers.</p>
                         </div>
                         <div class="action-arrow">›</div>
                     </a>
@@ -473,8 +473,8 @@ require_once __DIR__ . '/includes/header.php';
                             </svg>
                         </div>
                         <div class="action-text">
-                            <h3>Saved Mentors</h3>
-                            <p>View your bookmarked mentors.</p>
+                            <h3>Saved Trainers</h3>
+                            <p>View your bookmarked trainers.</p>
                         </div>
                         <div class="action-arrow">›</div>
                     </a>
@@ -486,7 +486,7 @@ require_once __DIR__ . '/includes/header.php';
         <?php if ($role === 'trainee' && !empty($suggested_mentors)): ?>
             <section class="top-mentors-section" aria-labelledby="top-mentors-title">
                 <div class="top-mentors-header">
-                    <h2 id="top-mentors-title" class="section-title">Top Mentors</h2>
+                    <h2 id="top-mentors-title" class="section-title">Top Trainers</h2>
                     <a href="search.php" class="view-all-link">View all <span aria-hidden="true">→</span></a>
                 </div>
 
@@ -494,10 +494,10 @@ require_once __DIR__ . '/includes/header.php';
                     <?php foreach ($suggested_mentors as $mentor): 
                         $m_id = (int)$mentor['user_id'];
                         $is_saved = in_array($m_id, $saved_trainer_ids, true);
-                        $exp_text = !empty($mentor['exp_level']) ? htmlspecialchars($mentor['exp_level'], ENT_QUOTES, 'UTF-8') : 'Mentor';
+                        $exp_text = !empty($mentor['exp_level']) ? htmlspecialchars($mentor['exp_level'], ENT_QUOTES, 'UTF-8') : 'Trainer';
                         $avatar_url = getProfilePhotoUrl($mentor['profile_photo'] ?? '', $mentor['name']);
                         $mentee_cnt = (int)$mentor['mentee_count'];
-                        $mentee_text = $mentee_cnt > 0 ? $mentee_cnt . '+ Mentees' : '0 Mentees';
+                        $mentee_text = $mentee_cnt > 0 ? $mentee_cnt . '+ Trainees' : '0 Trainees';
                     ?>
                         <div class="mentor-suggest-card" 
                              onclick="window.location.href='profile.php?user_id=<?= $m_id ?>'"
@@ -512,14 +512,14 @@ require_once __DIR__ . '/includes/header.php';
                                 <input type="hidden" name="return_to" value="dashboard.php">
                                 <?php if ($is_saved): ?>
                                     <input type="hidden" name="action" value="remove">
-                                    <button type="submit" class="mentor-bookmark-btn is-saved" aria-label="Remove <?= htmlspecialchars($mentor['name'], ENT_QUOTES, 'UTF-8') ?> from saved mentors" title="Remove from saved">
+                                    <button type="submit" class="mentor-bookmark-btn is-saved" aria-label="Remove <?= htmlspecialchars($mentor['name'], ENT_QUOTES, 'UTF-8') ?> from saved trainers" title="Remove from saved">
                                         <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                             <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path>
                                         </svg>
                                     </button>
                                 <?php else: ?>
                                     <input type="hidden" name="action" value="save">
-                                    <button type="submit" class="mentor-bookmark-btn is-unsaved" aria-label="Bookmark <?= htmlspecialchars($mentor['name'], ENT_QUOTES, 'UTF-8') ?>" title="Save mentor">
+                                    <button type="submit" class="mentor-bookmark-btn is-unsaved" aria-label="Bookmark <?= htmlspecialchars($mentor['name'], ENT_QUOTES, 'UTF-8') ?>" title="Save trainer">
                                         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                             <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path>
                                         </svg>
@@ -530,7 +530,7 @@ require_once __DIR__ . '/includes/header.php';
                             <!-- Profile Avatar with badge -->
                             <div class="mentor-suggest-avatar-wrap">
                                 <img src="<?= $avatar_url ?>" alt="<?= htmlspecialchars($mentor['name'], ENT_QUOTES, 'UTF-8') ?>" class="mentor-suggest-avatar">
-                                <span class="mentor-suggest-avatar-badge" title="Verified Mentor" aria-hidden="true">
+                                <span class="mentor-suggest-avatar-badge" title="Verified Trainer" aria-hidden="true">
                                     <svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
                                 </span>
                             </div>
@@ -546,7 +546,7 @@ require_once __DIR__ . '/includes/header.php';
                                 <?= htmlspecialchars($mentor['display_skill'], ENT_QUOTES, 'UTF-8') ?>
                             </div>
 
-                            <!-- Trainee / Mentee Count -->
+                            <!-- Trainee / Trainee Count -->
                             <div class="mentor-suggest-mentees">
                                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                     <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
@@ -567,7 +567,7 @@ require_once __DIR__ . '/includes/header.php';
         <?php if ($role === 'trainee'): ?>
             <section class="card dashboard-people-section">
                 <div class="card-header dashboard-section-header">
-                    <h3 class="card-title">My Mentors</h3>
+                    <h3 class="card-title">My Trainers</h3>
                     <div style="display:flex; align-items:center; gap:12px;">
                         <?php if (!empty($accepted_mentorships)): ?>
                             <span class="badge-pill-active"><?= count($accepted_mentorships) ?> active</span>
@@ -582,9 +582,9 @@ require_once __DIR__ . '/includes/header.php';
                                 <circle cx="9" cy="7" r="4" />
                                 <path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" />
                             </svg></div>
-                        <h3>No mentors yet</h3>
-                        <p>Find a mentor who matches your learning goals.</p>
-                        <a href="search.php" class="btn btn-primary empty-state-action">Find Mentors</a>
+                        <h3>No trainers yet</h3>
+                        <p>Find a trainer who matches your learning goals.</p>
+                        <a href="search.php" class="btn btn-primary empty-state-action">Find Trainers</a>
                     </div>
                 <?php else: ?>
                     <div class="connection-card-list">
@@ -601,7 +601,7 @@ require_once __DIR__ . '/includes/header.php';
                             $card_exp_level = $req['exp_level'] ?? null;
                             $card_skills = $skills_arr;
                             $card_primary_skill = !empty($skills_arr) ? reset($skills_arr) : '';
-                            $card_role_label = 'Mentor';
+                            $card_role_label = 'Trainer';
                             $card_request_id = (int)($req['request_id'] ?? 0);
                             $card_show_unlink = false;
                             $card_compact = false;
@@ -615,12 +615,12 @@ require_once __DIR__ . '/includes/header.php';
         <?php else: ?>
             <section class="card dashboard-people-section">
                 <div class="card-header dashboard-section-header">
-                    <h3 class="card-title">My Mentees</h3>
+                    <h3 class="card-title">My Trainees</h3>
                     <div style="display:flex; align-items:center; gap:12px;">
                         <?php if (!empty($accepted_mentorships)): ?>
                             <span class="badge-pill-active"><?= count($accepted_mentorships) ?> active</span>
                         <?php endif; ?>
-                        <a href="mentorships.php" class="view-all-link">View All Mentees <span aria-hidden="true">→</span></a>
+                        <a href="mentorships.php" class="view-all-link">View All Trainees <span aria-hidden="true">→</span></a>
                     </div>
                 </div>
                 <?php if (empty($accepted_mentorships)): ?>
@@ -630,8 +630,8 @@ require_once __DIR__ . '/includes/header.php';
                                 <circle cx="9" cy="7" r="4" />
                                 <path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" />
                             </svg></div>
-                        <h3>No mentees yet</h3>
-                        <p>Mentees you accept will appear here.</p>
+                        <h3>No trainees yet</h3>
+                        <p>Trainees you accept will appear here.</p>
                     </div>
                 <?php else: ?>
                     <div class="connection-card-list">
@@ -648,7 +648,7 @@ require_once __DIR__ . '/includes/header.php';
                             $card_exp_level = $req['exp_level'] ?? null;
                             $card_skills = $skills_arr;
                             $card_primary_skill = !empty($skills_arr) ? reset($skills_arr) : '';
-                            $card_role_label = 'Mentee';
+                            $card_role_label = 'Trainee';
                             $card_request_id = (int)($req['request_id'] ?? 0);
                             $card_show_unlink = false;
                             $card_compact = false;
@@ -675,7 +675,7 @@ require_once __DIR__ . '/includes/header.php';
                                 <polyline points="12 6 12 12 16 14" />
                             </svg></div>
                         <h3>No pending requests</h3>
-                        <p><?= $role === 'trainer' ? 'New mentorship requests from mentees will appear here.' : 'Your mentorship requests will appear here.' ?></p>
+                        <p><?= $role === 'trainer' ? 'New mentorship requests from trainees will appear here.' : 'Your mentorship requests will appear here.' ?></p>
                     </div>
                 <?php else: ?>
                     <div class="connection-card-list">
@@ -687,7 +687,7 @@ require_once __DIR__ . '/includes/header.php';
                             $card_exp_level = $req['exp_level'] ?? null;
                             $card_skills = [];
                             $card_primary_skill = !empty($skills_arr) ? reset($skills_arr) : '';
-                            $card_role_label = $role === 'trainer' ? 'Mentee' : 'Mentor';
+                            $card_role_label = $role === 'trainer' ? 'Trainee' : 'Trainer';
                             $card_status = 'pending';
                             $card_request_id = (int)($req['request_id'] ?? 0);
                             $card_is_incoming_request = ($role === 'trainer');
@@ -726,7 +726,7 @@ require_once __DIR__ . '/includes/header.php';
                             $card_exp_level = $req['exp_level'] ?? null;
                             $card_skills = [];
                             $card_primary_skill = !empty($skills_arr) ? reset($skills_arr) : '';
-                            $card_role_label = $role === 'trainer' ? 'Mentee' : 'Mentor';
+                            $card_role_label = $role === 'trainer' ? 'Trainee' : 'Trainer';
                             $card_status = 'rejected';
                             $card_request_id = (int)($req['request_id'] ?? 0);
                             $card_date = !empty($req['created_at']) ? date('M j, Y', strtotime($req['created_at'])) : '';

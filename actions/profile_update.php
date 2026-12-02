@@ -55,7 +55,7 @@ try {
     exit();
 }
 
-// Experience level: validated only for mentors; null for mentees
+// Experience level: validated only for trainers; null for trainees
 if ($user_role === 'trainee') {
     $exp_level = null;
 } else {

@@ -1,6 +1,7 @@
 <?php
 
 /** Central session configuration and request-security helpers. */
+date_default_timezone_set('Asia/Kolkata');
 
 // Never expose PHP warnings or uncaught exception details to visitors.
 // Keep diagnostics in the server error log instead.

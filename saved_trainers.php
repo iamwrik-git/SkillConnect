@@ -63,7 +63,7 @@ try {
     $db_error = true;
 }
 
-$page_title = 'Saved Mentors - SkillConnect';
+$page_title = 'Saved Trainers - SkillConnect';
 if (file_exists('includes/header.php')) {
     require_once 'includes/header.php';
 }
@@ -89,15 +89,15 @@ if (file_exists('includes/header.php')) {
     <!-- Header Section -->
     <header class="search-header-top" style="align-items: center;">
         <div class="header-titles">
-            <h1 class="page-title">Saved Mentors</h1>
-            <p class="page-subtitle">Your bookmarked mentors, all in one place.</p>
+            <h1 class="page-title">Saved Trainers</h1>
+            <p class="page-subtitle">Your bookmarked trainers, all in one place.</p>
         </div>
         <?php if (!empty($trainers)): ?>
             <div class="header-callout" style="padding: 0.5rem 1rem; margin: 0;">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:#2563eb; margin-right:8px;">
                     <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path>
                 </svg>
-                <strong style="color:#2563eb; font-size:0.9rem;"><?= count($trainers) ?> mentors saved</strong>
+                <strong style="color:#2563eb; font-size:0.9rem;"><?= count($trainers) ?> trainer<?= count($trainers) === 1 ? '' : 's' ?> saved</strong>
             </div>
         <?php endif; ?>
     </header>
@@ -113,10 +113,10 @@ if (file_exists('includes/header.php')) {
                 </div>
             </div>
             <div class="empty-text">
-                <h3 class="empty-title" style="font-size: 1.25rem; font-weight: 700; margin-bottom: 0.5rem;">No saved mentors yet</h3>
-                <p class="empty-subtitle" style="margin-bottom: 1.5rem;">Bookmark mentors you're interested in<br>to find them here later.</p>
+                <h3 class="empty-title" style="font-size: 1.25rem; font-weight: 700; margin-bottom: 0.5rem;">No saved trainers yet</h3>
+                <p class="empty-subtitle" style="margin-bottom: 1.5rem;">Bookmark trainers you're interested in<br>to find them here later.</p>
                 <a href="search.php" class="btn btn-primary" style="display: inline-flex; align-items: center; gap: 8px;">
-                    Find Mentors
+                    Find Trainers
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <line x1="5" y1="12" x2="19" y2="12"></line>
                         <polyline points="12 5 19 12 12 19"></polyline>
@@ -132,10 +132,10 @@ if (file_exists('includes/header.php')) {
 
                     <!-- Trainer Header with Red Bookmark -->
                     <div class="trainer-card-header" style="position: relative; padding-right: 2.5rem;">
-                        <img src="<?= getProfilePhotoUrl($trainer['profile_photo'] ?? '', $trainer['name']) ?>" alt="Mentor Photo" class="trainer-avatar">
+                        <img src="<?= getProfilePhotoUrl($trainer['profile_photo'] ?? '', $trainer['name']) ?>" alt="Trainer Photo" class="trainer-avatar">
                         <div class="trainer-info">
                             <h4 class="trainer-name"><?= htmlspecialchars($trainer['name'], ENT_QUOTES, 'UTF-8') ?></h4>
-                            <span class="trainer-role-text">Mentor</span>
+                            <span class="trainer-role-text">Trainer</span>
                             <div class="trainer-exp">
                                 <?= !empty($trainer['exp_level']) ? htmlspecialchars(ucfirst($trainer['exp_level']), ENT_QUOTES, 'UTF-8') . ' experience' : 'Experience not specified' ?>
                             </div>

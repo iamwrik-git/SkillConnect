@@ -62,7 +62,7 @@ ob_start();
         <div class="view-user-title">
             <h2><?= htmlspecialchars($user['name'], ENT_QUOTES, 'UTF-8') ?></h2>
             <span class="badge badge-<?= $user['role'] === 'trainer' ? 'purple' : 'green' ?> mt-1">
-                <?= $user['role'] === 'trainer' ? 'Mentor' : 'Mentee' ?>
+                <?= $user['role'] === 'trainer' ? 'Trainer' : 'Trainee' ?>
             </span>
             <?php if ($user['is_admin']): ?>
                 <span class="badge badge-blue ml-2">Administrator</span>

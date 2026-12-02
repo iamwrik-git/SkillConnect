@@ -22,7 +22,7 @@
     <!-- GLOBAL SEARCH BAR WITH DATALIST -->
     <div class="nav-search">
         <form action="search.php" method="GET" class="search-form">
-            <input type="text" name="q" placeholder="Search mentors, skills..." class="search-input" aria-label="Global search" list="globalSearchOptions" autocomplete="off">
+            <input type="text" name="q" placeholder="Search trainers, skills..." class="search-input" aria-label="Global search" list="globalSearchOptions" autocomplete="off">
             <datalist id="globalSearchOptions">
                 <?php foreach ($search_suggestions as $suggestion): ?>
                     <option value="<?= htmlspecialchars($suggestion, ENT_QUOTES, 'UTF-8') ?>"></option>
@@ -227,7 +227,7 @@
                     <?php endif; ?>
                     <div class="profile-popup-user">
                         <div class="profile-popup-name"><?= htmlspecialchars($nav_name, ENT_QUOTES, 'UTF-8') ?></div>
-                        <span class="profile-popup-role"><?= htmlspecialchars($nav_role === 'trainer' ? 'Mentor' : 'Mentee', ENT_QUOTES, 'UTF-8') ?></span>
+                        <span class="profile-popup-role"><?= htmlspecialchars($nav_role === 'trainer' ? 'Trainer' : 'Trainee', ENT_QUOTES, 'UTF-8') ?></span>
                     </div>
                 </div>
 

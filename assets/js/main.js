@@ -487,7 +487,7 @@ document.addEventListener('DOMContentLoaded', () => {
     document.addEventListener('submit', e => {
 
         // -----------------------------------------------------
-        // Remove saved mentor confirmation
+        // Remove saved trainer confirmation
         // -----------------------------------------------------
 
         const removeSavedForm =
@@ -498,12 +498,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
             const trainerName =
                 removeSavedForm.getAttribute('data-trainer-name') ||
-                'this mentor';
+                'this trainer';
 
             showConfirmationModal({
-                title: 'Remove Saved Mentor?',
+                title: 'Remove Saved Trainer?',
                 message:
-                    `Are you sure you want to remove ${trainerName} from your saved mentors?`,
+                    `Are you sure you want to remove ${trainerName} from your saved trainers?`,
                 confirmText: 'Remove',
                 confirmClass: 'confirm-danger'
             }, () => {
@@ -569,7 +569,7 @@ document.addEventListener('DOMContentLoaded', () => {
             showConfirmationModal({
                 title: 'Reject mentorship request?',
                 message:
-                    'Are you sure you want to reject this mentorship request?',
+                    'Are you sure you want to reject this trainership request?',
                 confirmText: 'Reject',
                 confirmClass: 'confirm-danger'
             }, () => {
@@ -603,8 +603,8 @@ document.addEventListener('DOMContentLoaded', () => {
             const isMentee = (connectionRole === 'mentee' || connectionRole === 'trainee');
 
             showConfirmationModal({
-                title: `Unlink ${isMentee ? 'Mentee' : 'Mentor'}?`,
-                message: `Are you sure you want to remove ${connectionName} from your ${isMentee ? 'accepted mentees' : 'mentors'}? This will end the accepted mentorship connection.`,
+                title: `Unlink ${isMentee ? 'Trainee' : 'Trainer'}?`,
+                message: `Are you sure you want to remove ${connectionName} from your ${isMentee ? 'accepted trainees' : 'trainers'}? This will end the accepted mentorship connection.`,
                 confirmText: 'Unlink',
                 confirmClass: 'confirm-danger'
             }, () => {

@@ -286,7 +286,11 @@ if (!function_exists('isActive')) {
     </div>
 
     <!-- Consolidated Admin Scripts -->
-    <script src="../assets/js/admin.js" defer></script>
+    <?php
+    $admin_js_file = __DIR__ . '/../assets/js/admin.js';
+    $admin_js_version = is_file($admin_js_file) ? filemtime($admin_js_file) : 1;
+    ?>
+    <script src="../assets/js/admin.js?v=<?= (int) $admin_js_version ?>" defer></script>
 </body>
 
 </html>

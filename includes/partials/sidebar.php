@@ -25,7 +25,7 @@
                             <circle cx="11" cy="11" r="8"></circle>
                             <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
                         </svg>
-                        <span>Find Mentors</span>
+                        <span>Find Trainers</span>
                     </a>
                 </li>
                 <?php endif; ?>
@@ -63,7 +63,7 @@
                             <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
                             <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
                         </svg>
-                        <span><?= $user_role === 'trainer' ? 'My Mentees' : 'My Mentors' ?></span>
+                        <span><?= $user_role === 'trainer' ? 'My Trainees' : 'My Trainers' ?></span>
                     </a>
                 </li>
                 <?php if ($user_role !== 'trainer'): ?>
@@ -72,7 +72,7 @@
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                             <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path>
                         </svg>
-                        <span>Saved Mentors</span>
+                        <span>Saved Trainers</span>
                     </a>
                 </li>
                 <?php endif; ?>

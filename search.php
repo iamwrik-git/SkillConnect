@@ -95,7 +95,7 @@ if ($search_skill_id && $search_skill_id > 0) {
         }
     } catch (PDOException $e) {
         error_log("Trainer Search Error (Dropdown): " . $e->getMessage());
-        $search_error = "An unexpected error occurred while searching for mentors.";
+        $search_error = "An unexpected error occurred while searching for trainers.";
     }
 }
 // SCENARIO B: User used the Global Search Bar
@@ -125,7 +125,7 @@ elseif (!empty($search_query)) {
         $fetched_trainers = $trainerStmt->fetchAll(PDO::FETCH_ASSOC);
     } catch (PDOException $e) {
         error_log("Trainer Search Error (Text Query): " . $e->getMessage());
-        $search_error = "An unexpected error occurred while searching for mentors.";
+        $search_error = "An unexpected error occurred while searching for trainers.";
     }
 }
 
@@ -172,7 +172,7 @@ if ($current_user_role === 'trainee') {
 // ------------------------------------------
 
 // 5. Output Header
-$page_title = 'Find Mentors - SkillConnect';
+$page_title = 'Find Trainers - SkillConnect';
 if (file_exists('includes/header.php')) {
     require_once 'includes/header.php';
 }
@@ -183,8 +183,8 @@ if (file_exists('includes/header.php')) {
     <!-- Header Section -->
     <header class="search-header-top">
         <div class="header-titles">
-            <h1 class="page-title">Find Mentors</h1>
-            <p class="page-subtitle">Discover skilled mentors and start your learning journey.</p>
+            <h1 class="page-title">Find Trainers</h1>
+            <p class="page-subtitle">Discover skilled trainers and start your learning journey.</p>
         </div>
         <div class="header-callout">
             <div class="callout-icon">
@@ -197,7 +197,7 @@ if (file_exists('includes/header.php')) {
             </div>
             <div class="callout-text">
                 <strong>Learn from real people</strong>
-                <p>Connect with experienced mentors and gain practical knowledge.</p>
+                <p>Connect with experienced trainers and gain practical knowledge.</p>
             </div>
         </div>
     </header>
@@ -212,7 +212,7 @@ if (file_exists('includes/header.php')) {
         </div>
         <div class="search-box-content">
             <h2>Search by Skill</h2>
-            <p>Select a skill you want to learn to find qualified mentors who teach it.</p>
+            <p>Select a skill you want to learn to find qualified trainers who teach it.</p>
 
             <form action="search.php" method="GET" class="search-inline-form" novalidate>
                 <?php if (empty($user_skills)): ?>
@@ -272,7 +272,7 @@ if (file_exists('includes/header.php')) {
             <div class="search-results-header">
                 <div class="results-title-group">
                     <h3>Search Results for <?= htmlspecialchars($selected_skill_name, ENT_QUOTES, 'UTF-8') ?></h3>
-                    <span class="badge results-badge"><?= count($trainers) ?> mentors found</span>
+                    <span class="badge results-badge"><?= count($trainers) ?> trainer<?= count($trainers) === 1 ? '' : 's' ?> found</span>
                 </div>
 
                 <div class="results-sort">
@@ -296,7 +296,7 @@ if (file_exists('includes/header.php')) {
             </div>
 
             <?php if (empty($trainers)): ?>
-                <!-- Empty State: No Mentors Found -->
+                <!-- Empty State: No Trainers Found -->
                 <div class="search-empty-state card">
                     <div class="empty-icon-wrapper">
                         <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -314,8 +314,8 @@ if (file_exists('includes/header.php')) {
                         </div>
                     </div>
                     <div class="empty-text">
-                        <h3>No mentors found</h3>
-                        <p style="margin-bottom: 1rem;">We couldn't find a mentor for this skill yet.<br>Try another skill.</p>
+                        <h3>No trainers found</h3>
+                        <p style="margin-bottom: 1rem;">We couldn't find a trainer for this skill yet.<br>Try another skill.</p>
                         <button type="button" class="btn btn-primary" onclick="document.querySelector('.search-inline-form select').focus()">Change Skill</button>
                     </div>
                 </div>
@@ -327,10 +327,10 @@ if (file_exists('includes/header.php')) {
 
                             <!-- Trainer Header -->
                             <div class="trainer-card-header" style="position: relative; padding-right: 2.5rem;">
-                                <img src="<?= getProfilePhotoUrl($trainer['profile_photo'] ?? '', $trainer['name']) ?>" alt="Mentor Photo" class="trainer-avatar">
+                                <img src="<?= getProfilePhotoUrl($trainer['profile_photo'] ?? '', $trainer['name']) ?>" alt="Trainer Photo" class="trainer-avatar">
                                 <div class="trainer-info">
                                     <h4 class="trainer-name"><?= htmlspecialchars($trainer['name'], ENT_QUOTES, 'UTF-8') ?></h4>
-                                    <span class="trainer-role-text">Mentor</span>
+                                    <span class="trainer-role-text">Trainer</span>
                                     <div class="trainer-exp">
                                         <?= !empty($trainer['exp_level']) ? htmlspecialchars(ucfirst($trainer['exp_level']), ENT_QUOTES, 'UTF-8') . ' experience' : 'Experience not specified' ?>
                                     </div>
@@ -345,14 +345,14 @@ if (file_exists('includes/header.php')) {
 
                                         <?php if (in_array($trainer['user_id'], $saved_trainers)): ?>
                                             <input type="hidden" name="action" value="remove">
-                                            <button type="submit" class="bookmark-btn saved" aria-label="Remove saved mentor" title="Remove saved mentor">
+                                            <button type="submit" class="bookmark-btn saved" aria-label="Remove saved trainer" title="Remove saved trainer">
                                                 <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                                     <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path>
                                                 </svg>
                                             </button>
                                         <?php else: ?>
                                             <input type="hidden" name="action" value="save">
-                                            <button type="submit" class="bookmark-btn unsaved" aria-label="Save mentor" title="Save mentor">
+                                            <button type="submit" class="bookmark-btn unsaved" aria-label="Save trainer" title="Save trainer">
                                                 <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                                     <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path>
                                                 </svg>
@@ -417,7 +417,7 @@ if (file_exists('includes/header.php')) {
         <?php endif; ?>
 
     <?php else: ?>
-        <!-- Initial State: Find the right mentor -->
+        <!-- Initial State: Find the right trainer -->
         <div class="search-empty-state card">
             <div class="empty-icon-wrapper initial-state">
                 <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#bfdbfe" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -431,8 +431,8 @@ if (file_exists('includes/header.php')) {
                 </div>
             </div>
             <div class="empty-text">
-                <h3>Find the right mentor for you</h3>
-                <p>Select a skill from the dropdown above to discover qualified mentors<br>and start your learning journey.</p>
+                <h3>Find the right trainer for you</h3>
+                <p>Select a skill from the dropdown above to discover qualified trainers<br>and start your learning journey.</p>
             </div>
         </div>
     <?php endif; ?>

@@ -20,7 +20,7 @@
     <div class="sc-message-dialog" role="dialog" aria-modal="true" aria-labelledby="sc-message-dialog-title">
         <div class="sc-message-header">
             <div>
-                <h3 id="sc-message-dialog-title" class="sc-message-title">Message <span id="sc-message-recipient-name">Mentor</span></h3>
+                <h3 id="sc-message-dialog-title" class="sc-message-title">Message <span id="sc-message-recipient-name">Trainer</span></h3>
                 <p class="sc-message-subtitle" id="sc-message-topic">Mentorship conversation</p>
             </div>
             <button type="button" class="sc-message-close-btn" id="sc-message-close-btn" aria-label="Close message dialog">&times;</button>
@@ -50,7 +50,11 @@
 </div>
 
 <!-- Scripts -->
-<script src="assets/js/main.js"></script>
+<?php
+$main_js_file = __DIR__ . '/../assets/js/main.js';
+$main_js_version = is_file($main_js_file) ? filemtime($main_js_file) : 1;
+?>
+<script src="assets/js/main.js?v=<?= (int) $main_js_version ?>"></script>
 </body>
 
 </html>

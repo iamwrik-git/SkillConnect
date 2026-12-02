@@ -1,5 +1,5 @@
 <?php
-// messages.php - Direct messaging between accepted mentors and mentees
+// messages.php - Direct messaging between accepted trainers and trainees
 require_once __DIR__ . '/includes/session.php';
 require_once __DIR__ . '/includes/db_connect.php';
 require_once __DIR__ . '/includes/auth.php';
@@ -11,7 +11,7 @@ $current_user_id = (int) getCurrentUserId();
 $current_user_role = (string) ($_SESSION['role'] ?? 'trainee');
 $csrf_token = csrfToken();
 
-// 1. Fetch all accepted mentorship contacts (mentors and mentees)
+// 1. Fetch all accepted mentorship contacts (trainers and trainees)
 $connected_contacts = [];
 try {
     $contactsStmt = $pdo->prepare("
@@ -93,7 +93,7 @@ if (isset($_GET['user_id']) && is_numeric($_GET['user_id'])) {
             $userCheck->execute([$requested_id]);
             $targetUser = $userCheck->fetch(PDO::FETCH_ASSOC);
             if ($targetUser) {
-                $_SESSION['error'] = "You can only message mentors or mentees who have an accepted connection with you.";
+                $_SESSION['error'] = "You can only message trainers or trainees who have an accepted connection with you.";
             } else {
                 $_SESSION['error'] = "User was not found.";
             }
@@ -204,14 +204,14 @@ if (file_exists('includes/header.php')) {
                     </svg>
                 </div>
                 <h3>No Connected Conversations Yet</h3>
-                <p>Direct messaging is only available between connected mentors and mentees. Once a mentorship request is accepted, your chat will unlock automatically!</p>
+                <p>Direct messaging is only available between connected trainers and trainees. Once a mentorship request is accepted, your chat will unlock automatically!</p>
                 <?php if ($current_user_role === 'trainee'): ?>
                     <a href="search.php" class="btn btn-primary" style="margin-top: 1rem;">
                         <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 6px;">
                             <circle cx="11" cy="11" r="8"></circle>
                             <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
                         </svg>
-                        Find a Mentor
+                        Find a Trainer
                     </a>
                 <?php else: ?>
                     <a href="mentorships.php" class="btn btn-primary" style="margin-top: 1rem;">
@@ -236,7 +236,7 @@ if (file_exists('includes/header.php')) {
                     <?php foreach ($connected_contacts as $contact): 
                         $is_active = $active_contact && ((int)$active_contact['user_id'] === (int)$contact['user_id']);
                         $avatar_url = getProfilePhotoUrl($contact['profile_photo'] ?? '', $contact['name'] ?? 'User');
-                        $role_label = $contact['role'] === 'trainer' ? 'Mentor' : 'Mentee';
+                        $role_label = $contact['role'] === 'trainer' ? 'Trainer' : 'Trainee';
                         $unread = (int)($contact['unread_count'] ?? 0);
                         
                         $snippet = !empty($contact['last_message']) ? $contact['last_message'] : 'No messages yet';
@@ -283,7 +283,7 @@ if (file_exists('includes/header.php')) {
             <main class="chat-main-area">
                 <?php if ($active_contact): 
                     $active_avatar = getProfilePhotoUrl($active_contact['profile_photo'] ?? '', $active_contact['name'] ?? 'User');
-                    $active_role = $active_contact['role'] === 'trainer' ? 'Mentor' : 'Mentee';
+                    $active_role = $active_contact['role'] === 'trainer' ? 'Trainer' : 'Trainee';
                 ?>
                     <!-- Chat Header -->
                     <div class="chat-header">

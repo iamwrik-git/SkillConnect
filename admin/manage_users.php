@@ -168,7 +168,7 @@ ob_start();
                 <path d="M6 12v5c3 3 9 3 12 0v-5"></path>
             </svg></div>
         <div class="stat-info">
-            <p class="stat-label">Mentees</p>
+            <p class="stat-label">Trainees</p>
             <h3 class="stat-value"><?= number_format($traineesCount) ?></h3>
         </div>
     </div>
@@ -177,7 +177,7 @@ ob_start();
                 <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
             </svg></div>
         <div class="stat-info">
-            <p class="stat-label">Mentors</p>
+            <p class="stat-label">Trainers</p>
             <h3 class="stat-value"><?= number_format($trainersCount) ?></h3>
         </div>
     </div>
@@ -196,8 +196,8 @@ ob_start();
 
             <select name="role" class="filter-select">
                 <option value="">All Roles</option>
-                <option value="trainee" <?= $roleFilter === 'trainee' ? 'selected' : '' ?>>Mentee</option>
-                <option value="trainer" <?= $roleFilter === 'trainer' ? 'selected' : '' ?>>Mentor</option>
+                <option value="trainee" <?= $roleFilter === 'trainee' ? 'selected' : '' ?>>Trainee</option>
+                <option value="trainer" <?= $roleFilter === 'trainer' ? 'selected' : '' ?>>Trainer</option>
             </select>
 
             <button type="submit" class="btn btn-primary">Search</button>
@@ -244,7 +244,7 @@ ob_start();
                             <td><?= htmlspecialchars($user['email'], ENT_QUOTES, 'UTF-8') ?></td>
                             <td>
                                 <span class="badge badge-<?= $user['role'] === 'trainer' ? 'purple' : 'green' ?>">
-                                    <?= $user['role'] === 'trainer' ? 'Mentor' : 'Mentee' ?>
+                                    <?= $user['role'] === 'trainer' ? 'Trainer' : 'Trainee' ?>
                                 </span>
                             </td>
                             <td><?= !empty($user['exp_level']) ? ucfirst(htmlspecialchars($user['exp_level'])) : '-' ?></td>

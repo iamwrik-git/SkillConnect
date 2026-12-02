@@ -191,6 +191,37 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             box-shadow: 0 0 8px #00ff66;
         }
 
+        .term-enter-btn {
+            margin-left: 14px;
+            background: rgba(0, 255, 102, 0.08);
+            color: #52796f;
+            border: 1px solid rgba(0, 255, 102, 0.25);
+            font-family: inherit;
+            font-size: 11.5px;
+            font-weight: 700;
+            padding: 3px 11px;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .term-enter-btn.ready {
+            color: #00ff66;
+            border-color: rgba(0, 255, 102, 0.65);
+            background: rgba(0, 255, 102, 0.14);
+            box-shadow: 0 0 10px rgba(0, 255, 102, 0.22);
+        }
+
+        .term-enter-btn:hover {
+            color: #06090e;
+            background: #00ff66;
+            border-color: #00ff66;
+            box-shadow: 0 0 12px rgba(0, 255, 102, 0.45);
+        }
+
         @keyframes cursorBlink {
             0%, 50% { opacity: 1; }
             50.01%, 100% { opacity: 0; }
@@ -360,6 +391,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             <span class="term-prompt">skillconnect@srv-core:~$</span>
             <span class="term-input-text" id="display-input"></span>
             <span class="term-cursor"></span>
+            <button type="button" id="term-enter-btn" class="term-enter-btn" title="Submit authorization code (Enter)">Enter &crarr;</button>
         </div>
     </main>
 
@@ -404,54 +436,68 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         const termBody = document.getElementById('terminal-body');
         const welcomeModal = document.getElementById('welcome-modal');
         const errorToast = document.getElementById('cmd-error-toast');
+        const enterBtn = document.getElementById('term-enter-btn');
 
         function focusInput() {
             hiddenInput.focus();
         }
 
         window.addEventListener('load', focusInput);
-        document.addEventListener('click', focusInput);
+        document.addEventListener('click', (e) => {
+            if (e.target && e.target.closest('#term-enter-btn')) return;
+            focusInput();
+        });
 
-        // Show masked dots (•) while typing
+        // Show masked dots (•) while typing and wait for manual Enter
         hiddenInput.addEventListener('input', () => {
             const val = hiddenInput.value;
-            // Render masked dots for each typed character
             displayInput.textContent = val.split('').map(() => '•').join('');
-
-            // Automatic verification when 6 digits are reached
-            if (!isAuthenticating && val.length === 6 && /^\d{6}$/.test(val)) {
-                verifyCode(val);
+            if (enterBtn) {
+                enterBtn.classList.toggle('ready', val.trim().length > 0);
             }
         });
 
+        function submitTerminalInput() {
+            const val = hiddenInput.value.trim();
+            const maskedDots = displayInput.textContent;
+
+            hiddenInput.value = '';
+            displayInput.textContent = '';
+            if (enterBtn) enterBtn.classList.remove('ready');
+
+            if (isAuthenticating) return;
+
+            appendOutput(`<span class="term-cyan">skillconnect@srv-core:~$</span> <span class="term-white">${maskedDots}</span>`);
+
+            if (!val) {
+                focusInput();
+                return;
+            }
+
+            if (val.toLowerCase() === 'exit' || val.toLowerCase() === 'quit') {
+                window.location.href = '../index.php';
+                return;
+            }
+
+            if (/^\d{6}$/.test(val)) {
+                verifyCode(val);
+            } else {
+                showCommandNotFound();
+                focusInput();
+            }
+        }
+
+        if (enterBtn) {
+            enterBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                submitTerminalInput();
+            });
+        }
+
         hiddenInput.addEventListener('keydown', (e) => {
             if (e.key === 'Enter') {
-                const val = hiddenInput.value.trim();
-                const maskedDots = displayInput.textContent;
-
-                hiddenInput.value = '';
-                displayInput.textContent = '';
-
-                if (isAuthenticating) return;
-
-                // Echo the prompt with dots
-                appendOutput(`<span class="term-cyan">skillconnect@srv-core:~$</span> <span class="term-white">${maskedDots}</span>`);
-
-                if (!val) return;
-
-                // Support exit/quit back to index
-                if (val.toLowerCase() === 'exit' || val.toLowerCase() === 'quit') {
-                    window.location.href = '../index.php';
-                    return;
-                }
-
-                // If 6-digit code entered on Enter
-                if (/^\d{6}$/.test(val)) {
-                    verifyCode(val);
-                } else {
-                    // Show generic command not found
-                    showCommandNotFound();
-                }
+                e.preventDefault();
+                submitTerminalInput();
             }
         });
 

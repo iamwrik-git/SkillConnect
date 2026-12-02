@@ -17,9 +17,9 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     exit();
 }
 
-// Enforce role restrictions: Only mentees can save mentors
+// Enforce role restrictions: Only trainees can save trainers
 if ($role !== 'trainee') {
-    $_SESSION['error'] = "Only mentees can save mentors.";
+    $_SESSION['error'] = "Only trainees can save trainers.";
     header("Location: ../dashboard.php");
     exit();
 }
@@ -66,7 +66,7 @@ if (!csrfValid($_POST['csrf_token'] ?? null)) {
 }
 
 if (!$trainer_id || $trainer_id <= 0) {
-    $_SESSION['error'] = "Invalid mentor ID.";
+    $_SESSION['error'] = "Invalid trainer ID.";
     header("Location: " . $return_to);
     exit();
 }
@@ -79,13 +79,13 @@ if ($current_user_id === $trainer_id) {
 }
 
 try {
-    // Validate that the target account exists and is actually a mentor (and not an admin)
+    // Validate that the target account exists and is actually a trainer (and not an admin)
     $stmt = $pdo->prepare("SELECT role, is_admin FROM users WHERE user_id = ?");
     $stmt->execute([$trainer_id]);
     $target = $stmt->fetch(PDO::FETCH_ASSOC);
 
     if (!$target || $target['role'] !== 'trainer' || !empty($target['is_admin'])) {
-        $_SESSION['error'] = "The target account is not a valid mentor.";
+        $_SESSION['error'] = "The target account is not a valid trainer.";
         header("Location: " . $return_to);
         exit();
     }
@@ -96,7 +96,7 @@ try {
         $stmt->execute([$current_user_id, $trainer_id]);
 
         if ($stmt->rowCount() > 0) {
-            $_SESSION['success'] = "Mentor bookmarked successfully.";
+            $_SESSION['success'] = "Trainer bookmarked successfully.";
         }
         // If rowCount is 0, it means the trainer is already saved; silently ignore to avoid annoying the user
 
@@ -105,7 +105,7 @@ try {
         $stmt->execute([$current_user_id, $trainer_id]);
 
         if ($stmt->rowCount() > 0) {
-            $_SESSION['success'] = "Mentor removed from saved list.";
+            $_SESSION['success'] = "Trainer removed from saved list.";
         }
     } else {
         $_SESSION['error'] = "Invalid action specified.";

@@ -49,7 +49,7 @@ if (!function_exists('isRecoveryFlowActive')) {
         if (
             !is_array($flow)
             || empty($flow['user_id'])
-            || empty($flow['email'])
+            || empty($flow['flow_id'])
             || empty($flow['expires_at'])
             || time() > (int)$flow['expires_at']
         ) {

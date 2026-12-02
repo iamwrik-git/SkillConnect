@@ -8,7 +8,7 @@ require_once __DIR__ . '/../session.php';
 $photoUrl = getProfilePhotoUrl($card_photo ?? null, $card_name ?? 'User');
 $primarySkill = !empty($card_primary_skill) ? $card_primary_skill : (!empty($card_skills[0]) ? $card_skills[0] : '');
 $expLabel = !empty($card_exp_level) ? ucfirst($card_exp_level) : '';
-$roleBadge = !empty($card_role_label) ? $card_role_label : 'Mentee';
+$roleBadge = !empty($card_role_label) ? $card_role_label : 'Trainee';
 $roleSlug = strtolower($roleBadge);
 $status = $card_status ?? 'accepted';
 $showUnlink = !empty($card_show_unlink) && !empty($card_request_id);
@@ -26,7 +26,7 @@ $viewLabel = !empty($card_view_label) ? $card_view_label : 'View Profile';
                 <a href="profile.php?user_id=<?= (int)$card_user_id ?>"><?= htmlspecialchars($card_name ?? 'User', ENT_QUOTES, 'UTF-8') ?></a>
             </h4>
             <div class="connection-subtitle">
-                <?php if (!empty($expLabel) && $roleSlug !== 'trainee' && $roleSlug !== 'mentee'): ?>
+                <?php if (!empty($expLabel) && $roleSlug !== 'trainee' && $roleSlug !== 'trainee'): ?>
                     <span class="connection-exp"><?= htmlspecialchars($expLabel, ENT_QUOTES, 'UTF-8') ?></span>
                     <span class="connection-sep" aria-hidden="true">•</span>
                 <?php endif; ?>

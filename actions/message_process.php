@@ -1,6 +1,6 @@
 <?php
 /**
- * actions/message_process.php - Handles in-page messaging between connected mentors and trainees
+ * actions/message_process.php - Handles in-page messaging between connected trainers and trainees
  */
 require_once __DIR__ . '/../includes/session.php';
 require_once __DIR__ . '/../includes/db_connect.php';
@@ -73,7 +73,7 @@ try {
     ');
     $connStmt->execute([$senderId, $recipientId, $senderId, $recipientId]);
     if (!$connStmt->fetchColumn()) {
-        throw new Exception('You can only message mentors or mentees who have an accepted connection with you.');
+        throw new Exception('You can only message trainers or trainees who have an accepted connection with you.');
     }
 
     // Insert into notifications with sender_user_id and full message text (0 extra tables needed)

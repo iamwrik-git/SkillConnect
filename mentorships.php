@@ -10,7 +10,7 @@ requireLogin();
 $user_id = getCurrentUserId();
 $role = $_SESSION['role'] ?? 'trainee';
 
-$page_title = $role === 'trainer' ? 'My Mentees' : 'My Mentors';
+$page_title = $role === 'trainer' ? 'My Trainees' : 'My Trainers';
 
 $accepted = [];
 $pending = [];
@@ -72,19 +72,19 @@ if (file_exists('includes/header.php')) {
 
     <div class="mentorships-header">
         <h1 class="page-title"><?= htmlspecialchars($page_title, ENT_QUOTES, 'UTF-8') ?></h1>
-        <p class="page-subtitle">Manage your <?= $role === 'trainer' ? 'mentees' : 'mentors' ?>, pending requests and history in one place.</p>
+        <p class="page-subtitle">Manage your <?= $role === 'trainer' ? 'trainees' : 'trainers' ?>, pending requests and history in one place.</p>
     </div>
 
     <!-- 1. ACCEPTED MENTORSHIPS -->
     <div class="mentorship-list-card">
         <div class="mentorship-list-header">
             <div style="display: flex; align-items: center; justify-content: space-between; width: 100%;">
-                <h3><?= $role === 'trainer' ? 'My Mentees' : 'My Mentors' ?> (<?= count($accepted) ?>)</h3>
+                <h3><?= $role === 'trainer' ? 'My Trainees' : 'My Trainers' ?> (<?= count($accepted) ?>)</h3>
                 <?php if (!empty($accepted)): ?>
                     <span class="badge-pill-active"><?= count($accepted) ?> active</span>
                 <?php endif; ?>
             </div>
-            <p><?= $role === 'trainer' ? 'Mentees you are mentoring.' : 'Mentors who have accepted your mentorship requests.' ?></p>
+            <p><?= $role === 'trainer' ? 'Trainees you are mentoring.' : 'Trainers who have accepted your mentorship requests.' ?></p>
         </div>
         <div class="mentorship-list-body">
             <?php if (empty($accepted)): ?>
@@ -97,8 +97,8 @@ if (file_exists('includes/header.php')) {
                             <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
                         </svg>
                     </div>
-                    <h4>No active <?= $role === 'trainer' ? 'mentees' : 'mentors' ?> yet</h4>
-                    <p><?= $role === 'trainer' ? 'When you accept mentorship requests, your mentees will appear here.' : 'When mentors accept your requests, they will appear here.' ?></p>
+                    <h4>No active <?= $role === 'trainer' ? 'trainees' : 'trainers' ?> yet</h4>
+                    <p><?= $role === 'trainer' ? 'When you accept mentorship requests, your trainees will appear here.' : 'When trainers accept your requests, they will appear here.' ?></p>
                 </div>
             <?php else: ?>
                 <div class="connection-card-list">
@@ -115,7 +115,7 @@ if (file_exists('includes/header.php')) {
                         $card_exp_level = $req['exp_level'] ?? null;
                         $card_skills = $skills_arr;
                         $card_primary_skill = !empty($skills_arr) ? reset($skills_arr) : '';
-                        $card_role_label = $role === 'trainer' ? 'Mentee' : 'Mentor';
+                        $card_role_label = $role === 'trainer' ? 'Trainee' : 'Trainer';
                         $card_request_id = (int)($req['request_id'] ?? 0);
                         $card_show_unlink = true;
                         $card_compact = false;
@@ -132,7 +132,7 @@ if (file_exists('includes/header.php')) {
     <div class="mentorship-list-card">
         <div class="mentorship-list-header">
             <h3>Pending Requests (<?= count($pending) ?>)</h3>
-            <p><?= $role === 'trainer' ? 'Mentees who have requested your mentorship.' : 'Your mentorship requests that are waiting for a response.' ?></p>
+            <p><?= $role === 'trainer' ? 'Trainees who have requested your mentorship.' : 'Your mentorship requests that are waiting for a response.' ?></p>
         </div>
         <div class="mentorship-list-body">
             <?php if (empty($pending)): ?>
@@ -156,7 +156,7 @@ if (file_exists('includes/header.php')) {
                         $card_exp_level = $req['exp_level'] ?? null;
                         $card_skills = $skills_arr;
                         $card_primary_skill = !empty($skills_arr) ? reset($skills_arr) : '';
-                        $card_role_label = $role === 'trainer' ? 'Mentee' : 'Mentor';
+                        $card_role_label = $role === 'trainer' ? 'Trainee' : 'Trainer';
                         $card_status = 'pending';
                         $card_request_id = (int)($req['request_id'] ?? 0);
                         $card_is_incoming_request = ($role === 'trainer');
@@ -200,7 +200,7 @@ if (file_exists('includes/header.php')) {
                         $card_exp_level = $req['exp_level'] ?? null;
                         $card_skills = $skills_arr;
                         $card_primary_skill = !empty($skills_arr) ? reset($skills_arr) : '';
-                        $card_role_label = $role === 'trainer' ? 'Mentee' : 'Mentor';
+                        $card_role_label = $role === 'trainer' ? 'Trainee' : 'Trainer';
                         $card_status = 'rejected';
                         $card_request_id = (int)($req['request_id'] ?? 0);
                         $card_date = !empty($req['created_at']) ? date('M j, Y', strtotime($req['created_at'])) : '';

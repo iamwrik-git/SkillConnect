@@ -440,7 +440,7 @@ require_once __DIR__ . '/includes/session.php';
 <h3 class="section-subheading">2. Relevance of Internship to the Academic Curriculum:</h3>
 <p>This internship bridges academic computer science theory with industry-grade software engineering. The project synthesizes core subjects from the university curriculum, including Database Management Systems (relational schema design, normalization, foreign key constraints, and transactional ACID properties), Object-Oriented Programming (modular PHP architecture, encapsulation, and DRY design principles), Web Technologies (semantic HTML5, modern CSS3 layout engines, and asynchronous JavaScript DOM manipulation), and Information Security (defensive programming against SQL Injection via PDO prepared statements, Cross-Site Scripting sanitization, and Cross-Site Request Forgery mitigation).</p>
 <h3 class="section-subheading">3. Name and Description of the IPO:</h3>
-<p>Internship Provider Organization (IPO): SkillConnect Engineering Labs / Academic Project Division. Description: An independent educational technology initiative focused on peer-to-peer knowledge transfer, academic collaboration systems, and full-stack web applications designed to bridge the gap between experienced student mentors and novice learners.</p>
+<p>Internship Provider Organization (IPO): SkillConnect Engineering Labs / Academic Project Division. Description: An independent educational technology initiative focused on peer-to-peer knowledge transfer, academic collaboration systems, and full-stack web applications designed to bridge the gap between experienced student trainers and novice learners.</p>
 <h3 class="section-subheading">4. Tailored Internship Objectives:</h3>
 <li class="bullet-item">Objective 1: Architectural Design &amp; System Modeling</li>
 <p>To architect and implement a robust, role-based peer-to-peer mentorship platform (&quot;SkillConnect&quot;) using procedural and object-oriented PHP 8.x, backed by a normalized MySQL relational database.</p>
@@ -490,8 +490,8 @@ require_once __DIR__ . '/includes/session.php';
             <div class="page-text-content">
                 <div class="page-top-category">User Interfaces</div>
 <p>Pre-Login Interface (Landing Page – index.php)</p>
-<p>The Pre-Login Landing Page serves as the public-facing gateway for visitors, students, and prospective educators. This interface is architected to communicate the platform&#x27;s core educational proposition, establish brand identity, and guide visitors toward exploring available mentors or creating an account.</p>
-<p>At the top of the interface, a fixed navigation bar provides brand identity through the SkillConnect logo, intuitive navigation links (How It Works, Features, Explore Mentors), and prominent action triggers for Sign In and Get Started. The hero section features an impactful headline (&quot;Connect, Learn, and Grow with Expert Mentors&quot;), an explanatory sub-headline, and dual call-to-action buttons directing users toward registration or discovery.</p>
+<p>The Pre-Login Landing Page serves as the public-facing gateway for visitors, students, and prospective educators. This interface is architected to communicate the platform&#x27;s core educational proposition, establish brand identity, and guide visitors toward exploring available trainers or creating an account.</p>
+<p>At the top of the interface, a fixed navigation bar provides brand identity through the SkillConnect logo, intuitive navigation links (How It Works, Features, Explore Trainers), and prominent action triggers for Sign In and Get Started. The hero section features an impactful headline (&quot;Connect, Learn, and Grow with Expert Trainers&quot;), an explanatory sub-headline, and dual call-to-action buttons directing users toward registration or discovery.</p>
 <p>Beneath the hero section, the platform presents an interactive feature showcase highlighting three core pillars: Skill-Based Discovery, Structured Mentorship Requests, and Direct Collaborative Messaging. Each feature is encapsulated in an elevated card with custom iconography and descriptive text. A dedicated section outlines the advantages of personalized one-on-one guidance compared to passive video tutorials.</p>
 <p>The page also integrates a live preview of popular skill categories (Web Development, Data Structures, Python, Machine Learning), allowing visitors to preview the scope of expertise available. At the bottom, a structured footer displays copyright information, platform documentation links, and institutional credits, combining modern aesthetics with responsive conversion pathways.</p>
             </div>
@@ -533,7 +533,7 @@ require_once __DIR__ . '/includes/session.php';
                 <div class="page-top-category">User Interfaces</div>
 <p>Registration Interface (Sign-Up Page – login.php?tab=register)</p>
 <p>The Create Account interface is designed with a focused, user-centric layout to ensure a seamless onboarding experience. The interface implements a modern card-based form centered within the viewport, supporting both Dark and Light themes with high-contrast form controls, clear typography, and subtle border accents.</p>
-<p>The registration card features a prominent header and a role selector allowing applicants to register as either a Trainee (learner) or a Trainer (mentor). The form prompts for essential user credentials, including legal Full Name, Email Address, Account Password, and Experience Level (Beginner, Intermediate, or Advanced).</p>
+<p>The registration card features a prominent header and a role selector allowing applicants to register as either a Trainee (learner) or a Trainer. The form prompts for essential user credentials, including legal Full Name, Email Address, Account Password, and Experience Level (Beginner, Intermediate, or Advanced).</p>
 <p>Real-time client-side validation gives immediate visual feedback on password complexity, required fields, and email syntax. The interface also incorporates secure CSRF tokens embedded within hidden form elements to defend against automated registration exploits and request tampering.</p>
 <p>Upon form submission, the backend securely validates inputs, hashes passwords using bcrypt, initializes the account record in the MySQL database, and redirects the user into an automated onboarding session. The interface minimizes friction while gathering necessary academic and identity credentials.</p>
             </div>
@@ -574,7 +574,7 @@ require_once __DIR__ . '/includes/session.php';
             <div class="page-text-content">
                 <div class="page-top-category">User Interfaces</div>
 <p>Login Interface (Sign-In Page – login.php?tab=login)</p>
-<p>The User Login interface serves as the primary authentication gate for returning students, mentors, and system administrators. The interface shares a unified, tabbed authentication card with the registration form, allowing users to toggle between Sign In and Create Account without navigating to external URLs.</p>
+<p>The User Login interface serves as the primary authentication gate for returning students, trainers, and system administrators. The interface shares a unified, tabbed authentication card with the registration form, allowing users to toggle between Sign In and Create Account without navigating to external URLs.</p>
 <p>The interface presents two primary input fields: Email Address and Password. Each field features distinct visual focus outlines, accessible placeholders, and descriptive labels. An integrated &quot;Forgot Password?&quot; hyperlink is positioned directly adjacent to the password field, routing users to self-service recovery workflows.</p>
 <p>Below the credential inputs, a prominent &quot;Sign In&quot; button triggers the authentication pipeline. The interface gracefully renders contextual feedback alerts: invalid credentials, account lockouts, and registration success notifications are displayed in clean flash banners directly above the input fields.</p>
 <p>Architecturally, the form submits credentials over POST to backend validation handlers that verify bcrypt password hashes using `password_verify()`. Upon successful authentication, a session fixation defense regenerates the session ID, sets role-based permissions, and routes users to their respective dashboards.</p>
@@ -605,20 +605,20 @@ require_once __DIR__ . '/includes/session.php';
                         <circle cx="8.5" cy="8.5" r="1.5"></circle>
                         <polyline points="21 15 16 10 5 21"></polyline>
                     </svg>
-                    <span class="placeholder-title">Screenshot: Trainee Dashboard with Skills Added, My Mentors, and Quick Actions</span>
+                    <span class="placeholder-title">Screenshot: Trainee Dashboard with Skills Added, My Trainers, and Quick Actions</span>
                     <span class="placeholder-hint">(Click to upload, drop image, or press Ctrl+V to paste)</span>
                 </div>
                 <img id="img-15" class="screenshot-img" style="display:none;" alt="Screenshot for Page 15">
             </div>
-            <div class="figure-caption">Figure: Trainee Dashboard with Skills Added, My Mentors, and Quick Actions</div>
+            <div class="figure-caption">Figure: Trainee Dashboard with Skills Added, My Trainers, and Quick Actions</div>
         </div>
         
             <div class="page-text-content">
                 <div class="page-top-category">User Interfaces</div>
 <p>Trainee Dashboard Interface (dashboard.php – Trainee View)</p>
-<p>The Trainee Dashboard serves as the central operational workspace for student learners upon login. It provides an immediate, personalized overview of the student&#x27;s learning progress, active mentor connections, and platform shortcuts within a clean, distraction-free environment.</p>
-<p>At the top of the interface, a personalized greeting displays the student&#x27;s name alongside an encouraging status tagline. Directly beneath, an analytical metric grid presents four key performance indicator (KPI) cards: &quot;Skills Added&quot; (tracking competencies out of the maximum 3), &quot;My Mentors&quot; (displaying active connections), &quot;Pending Requests&quot; (highlighting proposals awaiting review), and &quot;Saved Mentors&quot; (tracking bookmarked trainers).</p>
-<p>The middle section houses a &quot;Quick Actions&quot; container offering rapid navigation to primary modules: Find Mentors, Edit Profile, Manage Skills, and Bookmarked Mentors. Below the quick actions, the dashboard renders an active connections carousel displaying interactive cards of connected mentors with profile avatars, verified badges, experience levels, and direct &quot;Message&quot; buttons.</p>
+<p>The Trainee Dashboard serves as the central operational workspace for student learners upon login. It provides an immediate, personalized overview of the student&#x27;s learning progress, active trainer connections, and platform shortcuts within a clean, distraction-free environment.</p>
+<p>At the top of the interface, a personalized greeting displays the student&#x27;s name alongside an encouraging status tagline. Directly beneath, an analytical metric grid presents four key performance indicator (KPI) cards: &quot;Skills Added&quot; (tracking competencies out of the maximum 3), &quot;My Trainers&quot; (displaying active connections), &quot;Pending Requests&quot; (highlighting proposals awaiting review), and &quot;Saved Trainers&quot; (tracking bookmarked trainers).</p>
+<p>The middle section houses a &quot;Quick Actions&quot; container offering rapid navigation to primary modules: Find Trainers, Edit Profile, Manage Skills, and Bookmarked Trainers. Below the quick actions, the dashboard renders an active connections carousel displaying interactive cards of connected trainers with profile avatars, verified badges, experience levels, and direct &quot;Message&quot; buttons.</p>
 <p>The layout adapts responsively across mobile, tablet, and desktop screens. It balances high-level progress monitoring with immediate operational triggers, enabling learners to track active mentorships and explore new subject areas efficiently.</p>
             </div>
         </main>
@@ -647,19 +647,19 @@ require_once __DIR__ . '/includes/session.php';
                         <circle cx="8.5" cy="8.5" r="1.5"></circle>
                         <polyline points="21 15 16 10 5 21"></polyline>
                     </svg>
-                    <span class="placeholder-title">Screenshot: Trainer Dashboard showing Mentoring KPI Cards, Active Mentees, and Inbound Request Alerts</span>
+                    <span class="placeholder-title">Screenshot: Trainer Dashboard showing Mentoring KPI Cards, Active Trainees, and Inbound Request Alerts</span>
                     <span class="placeholder-hint">(Click to upload, drop image, or press Ctrl+V to paste)</span>
                 </div>
                 <img id="img-16" class="screenshot-img" style="display:none;" alt="Screenshot for Page 16">
             </div>
-            <div class="figure-caption">Figure: Trainer Dashboard showing Mentoring KPI Cards, Active Mentees, and Inbound Request Alerts</div>
+            <div class="figure-caption">Figure: Trainer Dashboard showing Mentoring KPI Cards, Active Trainees, and Inbound Request Alerts</div>
         </div>
         
             <div class="page-text-content">
                 <div class="page-top-category">User Interfaces</div>
 <p>Trainer Teaching Dashboard (dashboard.php – Trainer View)</p>
-<p>The Trainer Dashboard provides educators and industry mentors with an analytics-driven home interface tailored specifically to instructional workflows. Upon logging in with an account assigned the `trainer` role, the system dynamically presents instructor-centric performance indicators, student engagement summaries, and actionable task notifications.</p>
-<p>At the top of the interface, a welcome banner acknowledges the instructor and summarizes their teaching footprint. Beneath the welcome banner, four primary KPI cards render real-time metrics: &quot;Skills Taught&quot; (displaying verified teaching competencies), &quot;Active Mentees&quot; (tracking accepted student connections), &quot;Pending Proposals&quot; (alerting the trainer to unreviewed student applications), and &quot;Total Conversations&quot; (reflecting active direct messaging threads).</p>
+<p>The Trainer Dashboard provides educators and industry trainers with an analytics-driven home interface tailored specifically to instructional workflows. Upon logging in with an account assigned the `trainer` role, the system dynamically presents instructor-centric performance indicators, student engagement summaries, and actionable task notifications.</p>
+<p>At the top of the interface, a welcome banner acknowledges the instructor and summarizes their teaching footprint. Beneath the welcome banner, four primary KPI cards render real-time metrics: &quot;Skills Taught&quot; (displaying verified teaching competencies), &quot;Active Trainees&quot; (tracking accepted student connections), &quot;Pending Proposals&quot; (alerting the trainer to unreviewed student applications), and &quot;Total Conversations&quot; (reflecting active direct messaging threads).</p>
 <p>The core of the dashboard presents the &quot;Active Students&quot; directory carousel. This container displays cards for each student currently being mentored, complete with student avatars, learning focus tags, and direct one-click buttons to resume private chat dialogues. If incoming requests exist, a high-priority alert card surfaces at the top of the workspace, displaying a direct shortcut to the request review hub.</p>
 <p>The lower dashboard region features an instructor-oriented &quot;Quick Actions&quot; container, allowing trainers to update their professional bio, expand their taught skill directory, or view student feedback. By cleanly separating instructor responsibilities from learner workflows, the Trainer Dashboard delivers a focused environment that supports efficient mentorship tracking.</p>
             </div>
@@ -689,21 +689,21 @@ require_once __DIR__ . '/includes/session.php';
                         <circle cx="8.5" cy="8.5" r="1.5"></circle>
                         <polyline points="21 15 16 10 5 21"></polyline>
                     </svg>
-                    <span class="placeholder-title">Screenshot: Mentor Search Interface with Keyword Bar, Skill Filters, and Mentor Cards</span>
+                    <span class="placeholder-title">Screenshot: Trainer Search Interface with Keyword Bar, Skill Filters, and Trainer Cards</span>
                     <span class="placeholder-hint">(Click to upload, drop image, or press Ctrl+V to paste)</span>
                 </div>
                 <img id="img-17" class="screenshot-img" style="display:none;" alt="Screenshot for Page 17">
             </div>
-            <div class="figure-caption">Figure: Mentor Search Interface with Keyword Bar, Skill Filters, and Mentor Cards</div>
+            <div class="figure-caption">Figure: Trainer Search Interface with Keyword Bar, Skill Filters, and Trainer Cards</div>
         </div>
         
             <div class="page-text-content">
                 <div class="page-top-category">User Interfaces</div>
-<p>Mentor Discovery Interface (search.php)</p>
-<p>The Mentor Discovery interface is the central matching hub of SkillConnect, enabling trainees to locate, filter, and evaluate mentors based on specific technical domains, names, or seniority levels. The layout pairs an interactive top filtering bar with a responsive multi-column grid of mentor profiles.</p>
+<p>Trainer Discovery Interface (search.php)</p>
+<p>The Trainer Discovery interface is the central matching hub of SkillConnect, enabling trainees to locate, filter, and evaluate trainers based on specific technical domains, names, or seniority levels. The layout pairs an interactive top filtering bar with a responsive multi-column grid of trainer profiles.</p>
 <p>The search header features a keyword input allowing users to search by instructor name or bio keywords. Adjacent to the search bar, a dynamic skill filter dropdown automatically populates with technical categories indexed in the database (e.g., PHP, JavaScript, Python, Data Science), alongside an experience level filter (All Levels, Beginner, Intermediate, Advanced).</p>
-<p>Matching results are displayed as elevated mentor cards. Each card renders the mentor&#x27;s profile photograph, full name, experience tier badge, and a truncated biographical excerpt. Crucially, the card displays the mentor&#x27;s taught competencies as clickable badge pills, enabling users to refine searches by clicking on specific skill tags.</p>
-<p>Each card integrates a primary &quot;View Profile&quot; button to examine full mentor dossiers and an interactive bookmark trigger that saves the mentor to the student&#x27;s personal shortlist. The discovery interface delivers high performance, clean visual organization, and frictionless navigation across large mentor directories.</p>
+<p>Matching results are displayed as elevated trainer cards. Each card renders the trainer&#x27;s profile photograph, full name, experience tier badge, and a truncated biographical excerpt. Crucially, the card displays the trainer&#x27;s taught competencies as clickable badge pills, enabling users to refine searches by clicking on specific skill tags.</p>
+<p>Each card integrates a primary &quot;View Profile&quot; button to examine full trainer dossiers and an interactive bookmark trigger that saves the trainer to the student&#x27;s personal shortlist. The discovery interface delivers high performance, clean visual organization, and frictionless navigation across large trainer directories.</p>
             </div>
         </main>
         
@@ -731,20 +731,20 @@ require_once __DIR__ . '/includes/session.php';
                         <circle cx="8.5" cy="8.5" r="1.5"></circle>
                         <polyline points="21 15 16 10 5 21"></polyline>
                     </svg>
-                    <span class="placeholder-title">Screenshot: Trainee Saved Mentors / Bookmarks Page with Remove/Connect Actions</span>
+                    <span class="placeholder-title">Screenshot: Trainee Saved Trainers / Bookmarks Page with Remove/Connect Actions</span>
                     <span class="placeholder-hint">(Click to upload, drop image, or press Ctrl+V to paste)</span>
                 </div>
                 <img id="img-18" class="screenshot-img" style="display:none;" alt="Screenshot for Page 18">
             </div>
-            <div class="figure-caption">Figure: Trainee Saved Mentors / Bookmarks Page with Remove/Connect Actions</div>
+            <div class="figure-caption">Figure: Trainee Saved Trainers / Bookmarks Page with Remove/Connect Actions</div>
         </div>
         
             <div class="page-text-content">
                 <div class="page-top-category">User Interfaces</div>
-<p>Saved Mentors Directory (saved_trainers.php)</p>
-<p>The Saved Mentors interface functions as a dedicated bookmarking repository exclusively available to authenticated trainees. Recognizing that students frequently evaluate multiple prospective instructors before committing to a formal mentorship request, this interface allows learners to bookmark high-performing trainers and review them in a consolidated workspace.</p>
-<p>At the top of the interface, a clear header introduces the collection, accompanied by an active counter indicating the number of mentors currently saved to the trainee&#x27;s personal repository. If no trainers have been shortlisted, the view renders an empty-state container featuring custom SVG bookmark iconography and a direct call-to-action button routing the learner to the discovery directory.</p>
-<p>When populated, the interface arranges saved mentors into a multi-column responsive grid of elevated profile cards. Each card displays the mentor&#x27;s profile avatar, verified full name, experience tier, and biographical excerpt. To optimize database efficiency and eliminate $N+1$ query overhead, the backend fetches all mapped skills across the shortlisted trainers via a single batch parameterized SQL query.</p>
+<p>Saved Trainers Directory (saved_trainers.php)</p>
+<p>The Saved Trainers interface functions as a dedicated bookmarking repository exclusively available to authenticated trainees. Recognizing that students frequently evaluate multiple prospective instructors before committing to a formal mentorship request, this interface allows learners to bookmark high-performing trainers and review them in a consolidated workspace.</p>
+<p>At the top of the interface, a clear header introduces the collection, accompanied by an active counter indicating the number of trainers currently saved to the trainee&#x27;s personal repository. If no trainers have been shortlisted, the view renders an empty-state container featuring custom SVG bookmark iconography and a direct call-to-action button routing the learner to the discovery directory.</p>
+<p>When populated, the interface arranges saved trainers into a multi-column responsive grid of elevated profile cards. Each card displays the trainer&#x27;s profile avatar, verified full name, experience tier, and biographical excerpt. To optimize database efficiency and eliminate $N+1$ query overhead, the backend fetches all mapped skills across the shortlisted trainers via a single batch parameterized SQL query.</p>
 <p>Each card integrates a dual-action control suite: a primary button that opens direct messaging or triggers a formal mentorship application modal, and a secondary &quot;Remove Bookmark&quot; action. The bookmark removal executes asynchronously via `actions/saved_trainer_process.php` with CSRF validation, updating the underlying `saved_trainers` table and providing clear visual feedback.</p>
             </div>
         </main>
@@ -773,21 +773,21 @@ require_once __DIR__ . '/includes/session.php';
                         <circle cx="8.5" cy="8.5" r="1.5"></circle>
                         <polyline points="21 15 16 10 5 21"></polyline>
                     </svg>
-                    <span class="placeholder-title">Screenshot: My Mentors Page showing Connected Mentors and Outgoing Request Statuses</span>
+                    <span class="placeholder-title">Screenshot: My Trainers Page showing Connected Trainers and Outgoing Request Statuses</span>
                     <span class="placeholder-hint">(Click to upload, drop image, or press Ctrl+V to paste)</span>
                 </div>
                 <img id="img-19" class="screenshot-img" style="display:none;" alt="Screenshot for Page 19">
             </div>
-            <div class="figure-caption">Figure: My Mentors Page showing Connected Mentors and Outgoing Request Statuses</div>
+            <div class="figure-caption">Figure: My Trainers Page showing Connected Trainers and Outgoing Request Statuses</div>
         </div>
         
             <div class="page-text-content">
                 <div class="page-top-category">User Interfaces</div>
 <p>Trainee Mentorship Hub (mentorships.php – Trainee View)</p>
-<p>The Trainee Mentorship Hub manages the complete lifecycle of mentorship engagements from the student&#x27;s perspective. It aggregates established learning partnerships, outgoing applications awaiting mentor review, and historical interactions into a unified status-driven dashboard.</p>
-<p>The interface organizes connections into three distinct tabbed views: &quot;Active Mentors&quot; (accepted agreements), &quot;Pending Requests&quot; (outgoing proposals awaiting instructor action), and &quot;Archived / History&quot; (concluded or declined interactions). Each category displays count badges indicating current volume.</p>
-<p>In the Active Mentors section, each mentor card displays contact details, assigned skills, and direct &quot;Send Message&quot; buttons that link straight to the real-time chat interface. In the Pending Requests section, cards display the submission timestamp and the student&#x27;s introductory note, allowing learners to track their applications transparently.</p>
-<p>The interface maintains database consistency through parameterized queries, automatically reflecting status updates when a mentor accepts or declines an application. The hub eliminates ambiguity regarding mentorship status, providing students with structured access to their academic guides.</p>
+<p>The Trainee Mentorship Hub manages the complete lifecycle of mentorship engagements from the student&#x27;s perspective. It aggregates established learning partnerships, outgoing applications awaiting trainer review, and historical interactions into a unified status-driven dashboard.</p>
+<p>The interface organizes connections into three distinct tabbed views: &quot;Active Trainers&quot; (accepted agreements), &quot;Pending Requests&quot; (outgoing proposals awaiting instructor action), and &quot;Archived / History&quot; (concluded or declined interactions). Each category displays count badges indicating current volume.</p>
+<p>In the Active Trainers section, each trainer card displays contact details, assigned skills, and direct &quot;Send Message&quot; buttons that link straight to the real-time chat interface. In the Pending Requests section, cards display the submission timestamp and the student&#x27;s introductory note, allowing learners to track their applications transparently.</p>
+<p>The interface maintains database consistency through parameterized queries, automatically reflecting status updates when a trainer accepts or declines an application. The hub eliminates ambiguity regarding mentorship status, providing students with structured access to their academic guides.</p>
             </div>
         </main>
         
@@ -815,21 +815,21 @@ require_once __DIR__ . '/includes/session.php';
                         <circle cx="8.5" cy="8.5" r="1.5"></circle>
                         <polyline points="21 15 16 10 5 21"></polyline>
                     </svg>
-                    <span class="placeholder-title">Screenshot: Trainer View showing Pending Mentorship Requests with Accept/Decline Triggers and Active Mentees</span>
+                    <span class="placeholder-title">Screenshot: Trainer View showing Pending Mentorship Requests with Accept/Decline Triggers and Active Trainees</span>
                     <span class="placeholder-hint">(Click to upload, drop image, or press Ctrl+V to paste)</span>
                 </div>
                 <img id="img-20" class="screenshot-img" style="display:none;" alt="Screenshot for Page 20">
             </div>
-            <div class="figure-caption">Figure: Trainer View showing Pending Mentorship Requests with Accept/Decline Triggers and Active Mentees</div>
+            <div class="figure-caption">Figure: Trainer View showing Pending Mentorship Requests with Accept/Decline Triggers and Active Trainees</div>
         </div>
         
             <div class="page-text-content">
                 <div class="page-top-category">User Interfaces</div>
 <p>Trainer Mentorship &amp; Request Approval Hub (mentorships.php – Trainer View)</p>
-<p>The Trainer Mentorship Management interface serves as the primary operational hub for mentors to oversee incoming mentorship proposals, evaluate applicant qualifications, and manage active student connections. The interface dynamically switches its presentation layout when accessed by a logged-in trainer to display administrative decision-making controls.</p>
+<p>The Trainer Mentorship Management interface serves as the primary operational hub for trainers to oversee incoming mentorship proposals, evaluate applicant qualifications, and manage active student connections. The interface dynamically switches its presentation layout when accessed by a logged-in trainer to display administrative decision-making controls.</p>
 <p>The focal point of the trainer view is the &quot;Pending Requests&quot; section, highlighting incoming mentorship applications submitted by students. Each request container renders the applicant&#x27;s profile picture, full name, experience level, and applied skills, paired with the student&#x27;s personal introductory message outlining their learning goals. Requests are sorted chronologically with clear submission timestamps.</p>
 <p>Alongside each pending proposal, the interface provides intuitive decision triggers: a prominent green &quot;Accept&quot; button and a red &quot;Decline&quot; button. Interacting with these triggers submits an authenticated POST request to `actions/mentorship_process.php` secured by anti-CSRF tokens. Accepting a proposal transitions the database record in `mentorships` from `pending` to `accepted`, triggers an internal alert in the `notifications` table, and unlocks direct messaging between participants.</p>
-<p>Directly below pending requests, the interface renders the &quot;Active Mentees&quot; catalog, displaying all students currently under the instructor&#x27;s guidance. Each connected mentee card includes rapid-access shortcuts to initiate private chat dialogues (`messages.php?user_id=X`) or view their complete academic profile (`profile.php`), ensuring structured workload management for educators.</p>
+<p>Directly below pending requests, the interface renders the &quot;Active Trainees&quot; catalog, displaying all students currently under the instructor&#x27;s guidance. Each connected trainee card includes rapid-access shortcuts to initiate private chat dialogues (`messages.php?user_id=X`) or view their complete academic profile (`profile.php`), ensuring structured workload management for educators.</p>
             </div>
         </main>
         
@@ -869,7 +869,7 @@ require_once __DIR__ . '/includes/session.php';
                 <div class="page-top-category">User Interfaces</div>
 <p>Direct Messaging Interface (messages.php)</p>
 <p>The Direct Messaging interface facilitates private, real-time communication between connected trainees and trainers. Architected with a modern full-stretch, edge-to-edge layout, the interface maximizes screen utilization while maintaining structural consistency with the platform&#x27;s global navigation and footer.</p>
-<p>The interface is structured as a dual-pane messaging console. The left pane renders the &quot;Conversations&quot; sidebar, listing all active mentorship partners with their profile avatars, online status indicators, full names, role badges (Mentor or Mentee), and previews of the most recent message with timestamps. An active indicator highlights the currently selected conversation.</p>
+<p>The interface is structured as a dual-pane messaging console. The left pane renders the &quot;Conversations&quot; sidebar, listing all active mentorship partners with their profile avatars, online status indicators, full names, role badges (Trainer or Trainee), and previews of the most recent message with timestamps. An active indicator highlights the currently selected conversation.</p>
 <p>The right pane houses the primary communication viewport. The conversation header displays the active recipient&#x27;s name, role, and a direct link to view their full profile. The central message thread organizes dialogue balloons chronologically, distinguishing sent messages (accented with primary blue styling) from received messages (neutral surface styling), accompanied by discreet delivery timestamps.</p>
 <p>At the base of the chat window, an input bar features an auto-resizing text area, an emoji selector trigger, and a prominent send button. Outgoing messages are dispatched over asynchronous POST requests with CSRF validation, updating conversation state and delivering messages reliably without requiring intrusive full-page reloads.</p>
             </div>
@@ -913,7 +913,7 @@ require_once __DIR__ . '/includes/session.php';
 <p>The Public Profile interface serves as the verified portfolio card for members of the SkillConnect community. It provides visitors, students, and peers with a transparent overview of a user&#x27;s technical competencies, experience background, and mentorship availability.</p>
 <p>The profile header showcases a high-resolution circular avatar, the user&#x27;s full name, a role badge, and their experience ranking (Beginner, Intermediate, or Advanced). A prominent action button adapts dynamically based on session context: trainees viewing a trainer see a &quot;Request Mentorship&quot; button, connected users see a &quot;Send Message&quot; trigger, and users viewing their own profile see an &quot;Edit Profile&quot; link.</p>
 <p>The body of the profile is organized into structured thematic cards. The &quot;About&quot; section displays the user&#x27;s personal biography and educational background. Directly below, the &quot;Skills &amp; Competencies&quot; section renders verified technical tags retrieved via relational queries between `users`, `user_skills`, and `skills`.</p>
-<p>The interface implements strict Cross-Site Scripting (XSS) defense by escaping all user-generated biography text using `htmlspecialchars`. The public profile reinforces community trust, allowing students to make informed decisions when selecting an academic mentor.</p>
+<p>The interface implements strict Cross-Site Scripting (XSS) defense by escaping all user-generated biography text using `htmlspecialchars`. The public profile reinforces community trust, allowing students to make informed decisions when selecting an academic trainer.</p>
             </div>
         </main>
         
@@ -982,20 +982,20 @@ require_once __DIR__ . '/includes/session.php';
                         <circle cx="8.5" cy="8.5" r="1.5"></circle>
                         <polyline points="21 15 16 10 5 21"></polyline>
                     </svg>
-                    <span class="placeholder-title">Screenshot: Administrator Dashboard showing Metric Cards, Mentorship Analytics, and Top Mentors</span>
+                    <span class="placeholder-title">Screenshot: Administrator Dashboard showing Metric Cards, Mentorship Analytics, and Top Trainers</span>
                     <span class="placeholder-hint">(Click to upload, drop image, or press Ctrl+V to paste)</span>
                 </div>
                 <img id="img-24" class="screenshot-img" style="display:none;" alt="Screenshot for Page 24">
             </div>
-            <div class="figure-caption">Figure: Administrator Dashboard showing Metric Cards, Mentorship Analytics, and Top Mentors</div>
+            <div class="figure-caption">Figure: Administrator Dashboard showing Metric Cards, Mentorship Analytics, and Top Trainers</div>
         </div>
         
             <div class="page-text-content">
                 <div class="page-top-category">User Interfaces</div>
 <p>Administrator Dashboard Interface (admin/dashboard.php)</p>
 <p>The Administrator Dashboard serves as the centralized command center of the SkillConnect platform, providing institutional supervisors and platform administrators with real-time operational visibility and diagnostic analytics. Access is strictly restricted through role-based access control (RBAC), verifying administrative privileges via backend session authentication before rendering system metrics.</p>
-<p>At the top of the interface, the dashboard renders four primary KPI metric cards: &quot;Total Users&quot; (displaying platform-wide registered accounts excluding administrative profiles), &quot;Mentees&quot; (tracking total active learners), &quot;Mentors&quot; (tracking verified instructors), and &quot;Pending Requests&quot; (highlighting unresolved mentorship proposals awaiting action). Each card features clean numerical counters paired with intuitive SVG iconography.</p>
-<p>The middle section is architected as a two-column analytical grid. The left column features the &quot;Mentorship Overview&quot; container, visualizing the ratio of accepted, pending, and rejected mentorship agreements to monitor learner engagement and mentor responsiveness. The right column highlights platform performance through two dedicated modules: the &quot;Top Mentors&quot; leaderboard and the &quot;Most Demanded Skills&quot; breakdown.</p>
+<p>At the top of the interface, the dashboard renders four primary KPI metric cards: &quot;Total Users&quot; (displaying platform-wide registered accounts excluding administrative profiles), &quot;Trainees&quot; (tracking total active learners), &quot;Trainers&quot; (tracking verified instructors), and &quot;Pending Requests&quot; (highlighting unresolved mentorship proposals awaiting action). Each card features clean numerical counters paired with intuitive SVG iconography.</p>
+<p>The middle section is architected as a two-column analytical grid. The left column features the &quot;Mentorship Overview&quot; container, visualizing the ratio of accepted, pending, and rejected mentorship agreements to monitor learner engagement and trainer responsiveness. The right column highlights platform performance through two dedicated modules: the &quot;Top Trainers&quot; leaderboard and the &quot;Most Demanded Skills&quot; breakdown.</p>
 <p>The bottom segment of the dashboard features the &quot;Recent Registrations&quot; data table, displaying newly onboarded users with profile avatars, full names, account roles, and registration timestamps. Direct administrative action buttons allow administrators to jump immediately into detailed user audits or manage technical skill categories, ensuring transparent governance and streamlined academic monitoring.</p>
             </div>
         </main>
@@ -1036,8 +1036,8 @@ require_once __DIR__ . '/includes/session.php';
                 <div class="page-top-category">User Interfaces</div>
 <p>User Management Interface (admin/manage_users.php)</p>
 <p>The User Management interface provides administrators with comprehensive moderation and governance capabilities over all registered accounts on the SkillConnect platform. Architected with an administrative table layout, this interface enables supervisory staff to audit user credentials, verify student identities, and maintain community safety. Access is guarded by strict session middleware that immediately denies access to non-administrative accounts.</p>
-<p>At the head of the page, a multi-functional filtering bar allows administrators to query users dynamically by full name or email address, accompanied by a role filter dropdown (&quot;All Roles&quot;, &quot;Mentees&quot;, &quot;Mentors&quot;) and a quick reset action. Directly adjacent to the search tools, live count pills summarize active query results alongside global trainee and trainer totals, giving immediate statistical feedback during user searches.</p>
-<p>The core of the interface is dedicated to the Registered Users audit table. Each table row presents comprehensive account metadata, including the user&#x27;s uploaded avatar or generated monogram, full legal name, system-generated User ID, email address, account role badge (green for Mentors, blue for Mentees), self-declared experience tier, and the formatted account creation date.</p>
+<p>At the head of the page, a multi-functional filtering bar allows administrators to query users dynamically by full name or email address, accompanied by a role filter dropdown (&quot;All Roles&quot;, &quot;Trainees&quot;, &quot;Trainers&quot;) and a quick reset action. Directly adjacent to the search tools, live count pills summarize active query results alongside global trainee and trainer totals, giving immediate statistical feedback during user searches.</p>
+<p>The core of the interface is dedicated to the Registered Users audit table. Each table row presents comprehensive account metadata, including the user&#x27;s uploaded avatar or generated monogram, full legal name, system-generated User ID, email address, account role badge (green for Trainers, blue for Trainees), self-declared experience tier, and the formatted account creation date.</p>
 <p>On the right side of every user row, a dedicated action suite provides two primary functions: a &quot;View&quot; button that opens a comprehensive profile inspection card, and a &quot;Delete&quot; button that initiates account termination. The backend deletion routine implements transactional database integrity, ensuring that deleting a user safely removes related records in notifications, mentorships, saved connections, and skill mappings, while permanently unlinking the user&#x27;s uploaded profile photos from the server file system.</p>
             </div>
         </main>
@@ -1066,20 +1066,20 @@ require_once __DIR__ . '/includes/session.php';
                         <circle cx="8.5" cy="8.5" r="1.5"></circle>
                         <polyline points="21 15 16 10 5 21"></polyline>
                     </svg>
-                    <span class="placeholder-title">Screenshot: Admin Skills Inventory with Add Skill Form, Mentor Counts, and Action Triggers</span>
+                    <span class="placeholder-title">Screenshot: Admin Skills Inventory with Add Skill Form, Trainer Counts, and Action Triggers</span>
                     <span class="placeholder-hint">(Click to upload, drop image, or press Ctrl+V to paste)</span>
                 </div>
                 <img id="img-26" class="screenshot-img" style="display:none;" alt="Screenshot for Page 26">
             </div>
-            <div class="figure-caption">Figure: Admin Skills Inventory with Add Skill Form, Mentor Counts, and Action Triggers</div>
+            <div class="figure-caption">Figure: Admin Skills Inventory with Add Skill Form, Trainer Counts, and Action Triggers</div>
         </div>
         
             <div class="page-text-content">
                 <div class="page-top-category">User Interfaces</div>
 <p>Skill Directory Management Interface (admin/manage_skills.php)</p>
-<p>The Skill Directory Management interface empowers administrators to curate, expand, and maintain the standardized taxonomy of technical disciplines available across SkillConnect. Because user discovery and mentor filtering rely entirely on normalized skill identifiers, this interface ensures that the platform maintains a clean, duplicate-free catalog of programming languages, frameworks, and engineering tools.</p>
+<p>The Skill Directory Management interface empowers administrators to curate, expand, and maintain the standardized taxonomy of technical disciplines available across SkillConnect. Because user discovery and trainer filtering rely entirely on normalized skill identifiers, this interface ensures that the platform maintains a clean, duplicate-free catalog of programming languages, frameworks, and engineering tools.</p>
 <p>The interface opens with a global inventory counter and a prominent &quot;Add New Skill&quot; form card. The creation form is equipped with client-side character restrictions (1 to 50 characters) and rigorous server-side validation. When an administrator submits a new technical subject—such as &quot;Cloud Computing&quot; or &quot;Cybersecurity&quot;—the backend checks for existing entries using database unique constraints, presenting clear error alerts if a duplicate entry is detected, and redirecting via Post-Redirect-Get (PRG) patterns upon successful insertion.</p>
-<p>Beneath the addition card, an interactive search bar allows administrators to rapidly search through existing skills. The primary Platform Skills Directory table lists each skill alongside its primary key ID, standardized title, and a dynamic &quot;Active Mentors&quot; badge indicating how many instructors are currently teaching that topic. This gives administrators clear insight into which academic fields have adequate mentor coverage and which require additional recruitment.</p>
+<p>Beneath the addition card, an interactive search bar allows administrators to rapidly search through existing skills. The primary Platform Skills Directory table lists each skill alongside its primary key ID, standardized title, and a dynamic &quot;Active Trainers&quot; badge indicating how many instructors are currently teaching that topic. This gives administrators clear insight into which academic fields have adequate trainer coverage and which require additional recruitment.</p>
 <p>Each table entry includes inline modal controls for &quot;Edit&quot; and &quot;Delete&quot;. The Edit modal enables instant renaming of skill titles without altering foreign key relationships across the `user_skills` table. The Delete function allows removal of deprecated skills, supported by foreign key cascade rules (`ON DELETE CASCADE`) to automatically clean up member associations, maintaining high data integrity across the platform&#x27;s core matching engine.</p>
             </div>
         </main>
@@ -1120,7 +1120,7 @@ require_once __DIR__ . '/includes/session.php';
                 <div class="page-top-category">User Interfaces</div>
 <p>User Overview &amp; Audit Interface (admin/view_user.php)</p>
 <p>The User Overview interface serves as an in-depth diagnostic tool for administrators requiring a complete examination of a specific member&#x27;s account. Accessed via the User Management directory, this interface aggregates all personal, pedagogical, and relational information associated with a selected user into an elegant, card-based audit dossier.</p>
-<p>At the top of the view, an intuitive back-navigation link (&quot;Back to Manage Users&quot;) ensures seamless return to administrative listings. The primary inspection card presents a high-resolution display of the user&#x27;s profile avatar alongside their system identifier, verified full name, and direct email address. Clear status badges denote whether the individual operates as a Mentee or Mentor, accompanied by their verified experience ranking (Beginner, Intermediate, or Advanced).</p>
+<p>At the top of the view, an intuitive back-navigation link (&quot;Back to Manage Users&quot;) ensures seamless return to administrative listings. The primary inspection card presents a high-resolution display of the user&#x27;s profile avatar alongside their system identifier, verified full name, and direct email address. Clear status badges denote whether the individual operates as a Trainee or Trainer, accompanied by their verified experience ranking (Beginner, Intermediate, or Advanced).</p>
 <p>The center of the dossier highlights the user&#x27;s self-authored technical biography. This narrative section allows administrators to review self-reported qualifications, institutional backgrounds, and learning objectives, ensuring that platform conduct adheres to institutional ethical standards. All biographical text is strictly escaped using character sanitization functions (`htmlspecialchars`) to eliminate the risk of Cross-Site Scripting (XSS) attacks.</p>
 <p>Directly beneath the biographical section, the interface features the &quot;Assigned Skills&quot; container, displaying a flex-wrapped grid of competence tags. These tags reflect the normalized skills the user has attached to their profile, retrieved via relational SQL joins between `user_skills` and `skills`. By combining identity verification, bio inspection, and skill audits into a single screen, this interface equips administrators with the tools necessary for student verification and dispute resolution.</p>
             </div>
@@ -1218,7 +1218,7 @@ require_once __DIR__ . '/includes/session.php';
         
             <div class="page-text-content">
                 <div class="page-top-category">DATABASE DESIGN: SKILLS TABLE</div>
-<p>The `skills` table represents the central repository of technical competencies and academic disciplines available across the platform. It provides a standardized vocabulary of skills, eliminating duplicate or misspelled categories and enabling structured mentor searches.</p>
+<p>The `skills` table represents the central repository of technical competencies and academic disciplines available across the platform. It provides a standardized vocabulary of skills, eliminating duplicate or misspelled categories and enabling structured trainer searches.</p>
 <h3 class="section-subheading">Schema Definition:</h3>
 <pre class="doc-schema-box">+-------------+------------------+----------+---------------+---------------------------------------+
 | Column Name | Data Type        | Nullable | Key / Default | Description                           |
@@ -1232,7 +1232,7 @@ require_once __DIR__ . '/includes/session.php';
 <h3 class="section-subheading">Purpose &amp; Relational Role:</h3>
 <p>By isolating skills into a dedicated dictionary entity rather than storing comma-delimited strings inside user rows, the database satisfies Third Normal Form (3NF). This structure allows administrators to rename or merge skills centrally without modifying hundreds of individual user records.</p>
 <h3 class="section-subheading">Conclusion:</h3>
-<p>The `skills` table standardizes platform-wide competency tracking, providing an indexed foundation for skill filtering, matching algorithms, and mentor discovery.</p>
+<p>The `skills` table standardizes platform-wide competency tracking, providing an indexed foundation for skill filtering, matching algorithms, and trainer discovery.</p>
             </div>
         </main>
         
@@ -1270,7 +1270,7 @@ require_once __DIR__ . '/includes/session.php';
         
             <div class="page-text-content">
                 <div class="page-top-category">DATABASE DESIGN: USER_SKILLS JUNCTION TABLE</div>
-<p>The `user_skills` table is a relational junction table resolving the many-to-many ($M:N$) relationship between `users` and `skills`. A single mentor or mentee can possess multiple competencies, and a single competency can be shared by numerous members.</p>
+<p>The `user_skills` table is a relational junction table resolving the many-to-many ($M:N$) relationship between `users` and `skills`. A single trainer or trainee can possess multiple competencies, and a single competency can be shared by numerous members.</p>
 <h3 class="section-subheading">Schema Definition:</h3>
 <pre class="doc-schema-box">+-------------+------------------+----------+---------------+------------------------------------------+
 | Column Name | Data Type        | Nullable | Key / Default | Description                              |
@@ -1330,7 +1330,7 @@ require_once __DIR__ . '/includes/session.php';
 +-------------+------------------------------------+----------+---------------+-------------------------------------------+
 | request_id  | INT(11) UNSIGNED                   | NO       | PRIMARY, AUTO | Unique identifier for mentorship request  |
 | trainee_id  | INT(11) UNSIGNED                   | NO       | FOREIGN KEY   | References users.user_id (student)        |
-| trainer_id  | INT(11) UNSIGNED                   | NO       | FOREIGN KEY   | References users.user_id (mentor)         |
+| trainer_id  | INT(11) UNSIGNED                   | NO       | FOREIGN KEY   | References users.user_id (trainer)         |
 | status      | ENUM(&#x27;pending&#x27;,&#x27;accepted&#x27;,&#x27;reject&#x27;)| NO       | &#x27;pending&#x27;     | Current state of mentorship proposal      |
 | message     | TEXT                               | YES      | NULL          | Introductory note from applicant          |
 | created_at  | TIMESTAMP                          | NO       | CURRENT_TIME  | Proposal submission timestamp             |
@@ -1341,7 +1341,7 @@ require_once __DIR__ . '/includes/session.php';
 <h3 class="section-subheading">Purpose &amp; Access Control:</h3>
 <p>The `mentorships` table serves as the authorization gateway for direct messaging. The messaging subsystem verifies that an &#x27;accepted&#x27; record exists between two users before permitting peer-to-peer communication.</p>
 <h3 class="section-subheading">Conclusion:</h3>
-<p>The `mentorships` table coordinates student-mentor connections securely, enforcing status tracking, pedagogical accountability, and relational data integrity.</p>
+<p>The `mentorships` table coordinates student-trainer connections securely, enforcing status tracking, pedagogical accountability, and relational data integrity.</p>
             </div>
         </main>
         
@@ -1436,18 +1436,18 @@ require_once __DIR__ . '/includes/session.php';
         
             <div class="page-text-content">
                 <div class="page-top-category">DATABASE DESIGN: SAVED TRAINERS TABLE</div>
-<p>The `saved_trainers` table implements a personal bookmarking mechanism for trainees, allowing students to shortlist mentors during exploration without immediately triggering formal applications.</p>
+<p>The `saved_trainers` table implements a personal bookmarking mechanism for trainees, allowing students to shortlist trainers during exploration without immediately triggering formal applications.</p>
 <h3 class="section-subheading">Schema Definition:</h3>
 <pre class="doc-schema-box">+-------------+------------------+----------+---------------+------------------------------------------+
 | Column Name | Data Type        | Nullable | Key / Default | Description                              |
 +-------------+------------------+----------+---------------+------------------------------------------+
 | id          | INT(11) UNSIGNED | NO       | PRIMARY, AUTO | Surrogate primary key for bookmark entry |
 | user_id     | INT(11) UNSIGNED | NO       | FOREIGN KEY   | References users.user_id (trainee)       |
-| trainer_id  | INT(11) UNSIGNED | NO       | FOREIGN KEY   | References users.user_id (saved mentor)  |
+| trainer_id  | INT(11) UNSIGNED | NO       | FOREIGN KEY   | References users.user_id (saved trainer)  |
 | saved_at    | TIMESTAMP        | NO       | CURRENT_TIME  | Timestamp when bookmark was recorded     |
 +-------------+------------------+----------+---------------+------------------------------------------+</pre>
 <h3 class="section-subheading">Schema Breakdown &amp; Field Purposes:</h3>
-<p>The table enforces a composite unique constraint (`UNIQUE(user_id, trainer_id)`), ensuring a student cannot bookmark the same mentor multiple times. Foreign keys link both `user_id` and `trainer_id` to `users.user_id` with `ON DELETE CASCADE` rules, ensuring that if an account is removed, all corresponding bookmarks are purged automatically.</p>
+<p>The table enforces a composite unique constraint (`UNIQUE(user_id, trainer_id)`), ensuring a student cannot bookmark the same trainer multiple times. Foreign keys link both `user_id` and `trainer_id` to `users.user_id` with `ON DELETE CASCADE` rules, ensuring that if an account is removed, all corresponding bookmarks are purged automatically.</p>
 <h3 class="section-subheading">Purpose &amp; Workflow Value:</h3>
 <p>This table decouples casual browsing from formal mentorship agreements, giving students the flexibility to evaluate multiple candidate instructors before applying.</p>
 <h3 class="section-subheading">Conclusion:</h3>
@@ -1522,7 +1522,7 @@ require_once __DIR__ . '/includes/session.php';
 | FK  trainer_id   |
 +------------------+</pre>
 <h3 class="section-subheading">Cardinality &amp; Structural Relationships:</h3>
-<p>1. `users` to `user_skills` (One-to-Many, $1:M$): A single user maps to zero or more skill junction records. 2. `skills` to `user_skills` (One-to-Many, $1:M$): A single competency maps to zero or more user junction records, resolving the $M:N$ association. 3. `users` to `mentorships` ($1:M$): A user can participate in multiple mentorships as either a student (`trainee_id`) or mentor (`trainer_id`). 4. `users` to `notifications` ($1:M$): A user can receive multiple notification records. 5. `users` to `saved_trainers` ($1:M$): A trainee can bookmark multiple trainers.</p>
+<p>1. `users` to `user_skills` (One-to-Many, $1:M$): A single user maps to zero or more skill junction records. 2. `skills` to `user_skills` (One-to-Many, $1:M$): A single competency maps to zero or more user junction records, resolving the $M:N$ association. 3. `users` to `mentorships` ($1:M$): A user can participate in multiple mentorships as either a student (`trainee_id`) or trainer (`trainer_id`). 4. `users` to `notifications` ($1:M$): A user can receive multiple notification records. 5. `users` to `saved_trainers` ($1:M$): A trainee can bookmark multiple trainers.</p>
 <h3 class="section-subheading">Conclusion:</h3>
 <p>The schema enforces strict referential integrity through foreign keys and cascading rules, preventing orphaned records and ensuring high database performance.</p>
             </div>
@@ -1545,8 +1545,8 @@ require_once __DIR__ . '/includes/session.php';
             
             <div class="page-text-content">
                 <div class="page-top-category">ABSTRACT</div>
-<p>In contemporary higher education, peer-to-peer knowledge sharing and structured academic mentorship are vital drivers of student success. Traditional mentoring programs often suffer from geographic barriers, manual matching delays, and a lack of structured communication channels. This report documents the development of &quot;SkillConnect&quot;—a full-stack web-based peer-to-peer mentorship platform engineered to connect students with experienced peer mentors across verified technical and academic domains.</p>
-<p>The platform was architected utilizing Object-Oriented PHP 8.x for backend application logic, structured MySQL for normalized relational data persistence, and semantic HTML5, CSS3, and JavaScript for an intuitive, responsive user interface. Key functional features include dual-role authentication (Trainee and Trainer), multi-criteria mentor search with dynamic skill filtering, structured mentorship proposal workflows, asynchronous notification systems, private direct messaging, and a comprehensive administrative portal.</p>
+<p>In contemporary higher education, peer-to-peer knowledge sharing and structured academic trainership are vital drivers of student success. Traditional mentoring programs often suffer from geographic barriers, manual matching delays, and a lack of structured communication channels. This report documents the development of &quot;SkillConnect&quot;—a full-stack web-based peer-to-peer mentorship platform engineered to connect students with experienced peer trainers across verified technical and academic domains.</p>
+<p>The platform was architected utilizing Object-Oriented PHP 8.x for backend application logic, structured MySQL for normalized relational data persistence, and semantic HTML5, CSS3, and JavaScript for an intuitive, responsive user interface. Key functional features include dual-role authentication (Trainee and Trainer), multi-criteria trainer search with dynamic skill filtering, structured mentorship proposal workflows, asynchronous notification systems, private direct messaging, and a comprehensive administrative portal.</p>
 <p>Defensive web engineering standards were implemented across the application lifecycle, including PDO parameterized queries to prevent SQL Injection, context-sensitive escaping to eliminate Cross-Site Scripting (XSS), cryptographic session management, and anti-CSRF token verification. The resulting platform delivers an accessible, secure, and performant collaborative environment, demonstrating the practical application of software engineering principles to real-world educational needs.</p>
 <p>Keywords: Peer-to-Peer Mentorship, Full-Stack Web Development, PHP, MySQL, Relational Database Modeling, Web Application Security, Responsive Design.</p>
             </div>
@@ -1571,8 +1571,8 @@ require_once __DIR__ . '/includes/session.php';
                 <div class="page-top-category">SCOPE OF THE SYSTEM</div>
 <h3 class="section-subheading">1. Functional Scope:</h3>
 <li class="bullet-item">User Identity &amp; Lifecycle Management: Secure onboarding and profile customization for Trainees, Trainers, and Administrators, including profile readiness tracking, avatar uploads, and biography authoring.</li>
-<li class="bullet-item">Competency Taxonomy Management: A centralized catalog of technical skills allowing mentors to showcase teaching subjects and learners to filter profiles by specific disciplines.</li>
-<li class="bullet-item">Discovery &amp; Matching Engine: Real-time search tools allowing learners to discover mentors by keyword, experience tier, and competency, with integrated bookmarking for prospective instructors.</li>
+<li class="bullet-item">Competency Taxonomy Management: A centralized catalog of technical skills allowing trainers to showcase teaching subjects and learners to filter profiles by specific disciplines.</li>
+<li class="bullet-item">Discovery &amp; Matching Engine: Real-time search tools allowing learners to discover trainers by keyword, experience tier, and competency, with integrated bookmarking for prospective instructors.</li>
 <li class="bullet-item">Mentorship Interaction Lifecycle: Structured proposal mechanisms enabling students to apply for mentorship and instructors to accept or decline applications transparently.</li>
 <li class="bullet-item">Collaborative Communication Channels: Direct, private messaging between connected participants to facilitate technical discussions and academic guidance.</li>
 <li class="bullet-item">Administrative Governance &amp; Moderation: Centralized tools allowing administrators to monitor platform analytics, moderate user accounts, manage skill taxonomies, and purge orphaned data safely.</li>
